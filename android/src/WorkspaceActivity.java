@@ -14,7 +14,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-public final class WorkspaceActivity extends Activity {
+public final class WorkspaceActivity extends CaptureActivity {
     private static final String HOME = "https://observer.invalid/";
     private static final int PICK = 1, SAVE = 2;
     private final ExecutorService tasks = Executors.newSingleThreadExecutor();
@@ -101,18 +101,30 @@ public final class WorkspaceActivity extends Activity {
     }
     private void toast(String msg) { runOnUiThread(() -> Toast.makeText(this,msg,Toast.LENGTH_LONG).show()); }
     private final class Bridge {
-        @JavascriptInterface public void controls() { runOnUiThread(() -> finish()); }
+        @JavascriptInterface public String deviceState() { return captureSnapshot(); }
+        @JavascriptInterface public void deviceMenu(String action) {
+            runOnUiThread(() -> {
+                if (onObserverPage() && Arrays.asList("directory","game","stats","open","update").contains(action))
+                    deviceAction(action);
+            });
+        }
         @JavascriptInterface public void post(int id, String path, String body) {
             if (!path.startsWith("/api/") || body.length() > 64*1024*1024) return;
+            if (path.equals("/api/start") || path.equals("/api/stop")) {
+                runOnUiThread(() -> {
+                    if (!onObserverPage()) { reply(id,403,"application/json","{}".getBytes()); return; }
+                    deviceAction(path.equals("/api/start") ? "start" : "stop");
+                    reply(id,200,"application/json",captureSnapshot().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                });
+                return;
+            }
             tasks.execute(() -> {
                 int code = 500; String mime = "application/json"; byte[] bytes;
                 try {
                     List<PyObject> p = host.callAttr("request","observer.invalid",path,"POST",body).asList();
                     code = p.get(0).toInt(); mime = p.get(1).toString(); bytes = p.get(2).toJava(byte[].class);
                 } catch (Exception e) { bytes = "{}".getBytes(); }
-                String js = "window.mobileReply?.(" + id + "," + code + "," + JSONObject.quote(mime) + "," +
-                    JSONObject.quote(Base64.encodeToString(bytes,Base64.NO_WRAP)) + ")";
-                runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript(js,null); });
+                reply(id,code,mime,bytes);
             });
         }
         @JavascriptInterface public void save(String filename, String encoded) {
@@ -132,6 +144,15 @@ public final class WorkspaceActivity extends Activity {
                 });
             });
         }
+    }
+    private boolean onObserverPage() {
+        return !isDestroyed() && web != null && web.getUrl() != null
+                && "observer.invalid".equals(Uri.parse(web.getUrl()).getHost());
+    }
+    private void reply(int id, int code, String mime, byte[] bytes) {
+        String js = "window.mobileReply?.(" + id + "," + code + "," + JSONObject.quote(mime) + "," +
+                JSONObject.quote(Base64.encodeToString(bytes,Base64.NO_WRAP)) + ")";
+        runOnUiThread(() -> { if (!isDestroyed() && web != null) web.evaluateJavascript(js,null); });
     }
     private void chooseExport(File file, String filename) {
         exportFile = file;

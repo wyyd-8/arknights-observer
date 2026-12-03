@@ -7,7 +7,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.provider.Settings;
-import android.widget.Button;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 import org.json.JSONArray;
@@ -30,7 +29,8 @@ final class AndroidUpdates {
     private static final String REPO = BuildConfig.RELEASE_REPOSITORY;
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Activity host;
-    private final Button button;
+    interface Status { void changed(String label, boolean enabled, boolean available); }
+    private final Status status;
     private final BooleanSupplier recording;
     private Release latest;
 
@@ -46,16 +46,16 @@ final class AndroidUpdates {
         }
     }
 
-    AndroidUpdates(Activity host, Button button, BooleanSupplier recording) {
+    AndroidUpdates(Activity host, Status status, BooleanSupplier recording) {
         this.host = host;
-        this.button = button;
+        this.status = status;
         this.recording = recording;
-        button.setOnClickListener(v -> { if (latest == null) check(true); else details(); });
     }
+    void open() { if (latest == null) check(true); else details(); }
 
     private boolean visible() { return !host.isFinishing() && !host.isDestroyed(); }
-    private void label(String value) { button.setText(value); button.setEnabled(true); }
-    private void busy(String value) { button.setText(value); button.setEnabled(false); }
+    private void label(String value) { status.changed(value, true, latest != null); }
+    private void busy(String value) { status.changed(value, false, latest != null); }
     private void message(String value) { Toast.makeText(host, value, Toast.LENGTH_LONG).show(); }
     private void failure(Exception error, boolean notify) {
         host.runOnUiThread(() -> {
@@ -193,7 +193,7 @@ final class AndroidUpdates {
                     if(!visible()) return;
                     label("安装更新 · v"+r.version);
                     if(host.isFinishing() || !host.hasWindowFocus() || recording.getAsBoolean()) {
-                        message("下载完成，回到监控页并停止监控后可安装");
+                        message("下载完成，回到观察台并停止监听后可安装");
                         return;
                     }
                     try {

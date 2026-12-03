@@ -173,11 +173,32 @@ function selectGame(id) {
 }
 function showHeader() {
   const active=activeGame(), parts=groups.get(selected)||[], last=parts.at(-1);
+  let deviceBusy = false;
+  if (mobile) {
+    const device = JSON.parse(mobile.deviceState());
+    if (device.state !== 'running' || capture.state !== 'running' || !device.directory)
+      capture.message = device.message;
+    capture.state = device.state;
+    deviceBusy = device.pending || (!device.games && device.state === 'idle');
+    el('device-directory').hidden = false;
+    el('device-directory').disabled = device.pending;
+    el('device-directory').textContent = device.directory ? '更换录制目录' : '连接录制目录';
+    el('device-game').hidden = device.games < 2;
+    el('device-game').disabled = device.state !== 'idle' || device.pending;
+    el('device-game').textContent = '选择游戏服 · '+device.game;
+    el('device-open').hidden = !device.games;
+    el('device-stats').hidden = !device.hasFile && device.state !== 'running';
+    el('device-stats').disabled = device.pending;
+    el('check-update').textContent = device.updateLabel;
+    el('check-update').disabled = !device.updateEnabled;
+    el('update-banner').hidden = !device.updateAvailable;
+    el('update-label').textContent = device.updateLabel;
+    el('view-update').disabled = !device.updateEnabled;
+  }
   el('service').textContent=capture.message||'监听未启动';
   document.querySelector('.lamp').classList.toggle('on',capture.state==='running');
   el('capture').textContent=({running:'停止监听',stopping:'正在停止',starting:'等待采集授权'})[capture.state]||'启动监听';
-  if (mobile) el('capture').textContent='监控设置';
-  el('capture').disabled=['starting','stopping'].includes(capture.state)||busyAction;
+  el('capture').disabled=['starting','stopping'].includes(capture.state)||busyAction||deviceBusy;
   el('follow').hidden=follow||capture.state!=='running';
   el('hint').hidden=!(selected===active&&capture.hint);
   el('exit').disabled=capture.state!=='idle';
@@ -418,7 +439,7 @@ el('player').onchange=e=>{
   if(selectedRound===null)el('bonds').scrollTop=el('bonds').scrollHeight;
 };
 el('review-round').onchange=e=>{reviewed=Number(e.target.value);showEvent();};
-el('capture').onclick=()=>mobile ? mobile.controls() : action(async()=>{capture=await api(capture.state==='running'?'/api/stop':'/api/start',{});});
+el('capture').onclick=()=>action(async()=>{capture=await api(capture.state==='running'?'/api/stop':'/api/start',{});});
 const posterDialog=el('poster-dialog');
 function updatePosterOption(){
   const parts=groups.get(Number(posterDialog.dataset.game))||[];
@@ -583,7 +604,10 @@ for (const box of [el('log'), el('bonds')]) {
 clearView();refresh();setInterval(refresh,1000);
 
 if (mobile) {
-  el('check-update').hidden = true; // Android manages updates from the native monitor.
+  for (const name of ['open','game','directory','stats']) {
+    el('device-'+name).onclick=()=>{document.querySelector('.menu').open=false;mobile.deviceMenu(name);};
+  }
+  el('check-update').onclick=el('view-update').onclick=()=>{document.querySelector('.menu').open=false;mobile.deviceMenu('update');};
 } else {
   const dialog = el('update-dialog'), button = el('update-action');
   let timer, pending = false;

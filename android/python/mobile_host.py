@@ -51,7 +51,7 @@ def recording(active, directory, filename):
         recording_name = filename
         capture_state["state"] = "running" if active else "idle"
         if not active:
-            capture_state.update(message="监听已停止" if directory else "请在监控设置中连接录制目录", segment=None, hint=False)
+            capture_state.update(message="监听已停止", segment=None, hint=False)
         elif not directory:
             capture_state["message"] = "录制中 · 请连接录制目录以查看实时数据"
         elif not capture_state["segment"]:
@@ -217,7 +217,7 @@ def request(host, path, method="GET", body=""):
     try:
         if host == "observer.invalid":
             if urlsplit(path).path in {"/api/start","/api/stop","/api/shutdown","/api/worker","/api/update"}:
-                raise ValueError("请在手机监控页管理录制")
+                raise ValueError("此操作需由 Android 应用处理")
             capture = SimpleNamespace(snapshot=lambda: capture_state.copy())
             call.server = SimpleNamespace(server_port=0, archive=archive, capture=capture, open_replay=open_replay)
             data = body.encode()

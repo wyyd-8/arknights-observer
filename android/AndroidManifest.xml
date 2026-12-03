@@ -8,19 +8,19 @@
     </queries>
     <application android:label="卫戍观察台" android:allowBackup="false"
         android:theme="@android:style/Theme.Material.NoActionBar">
-        <activity android:name=".MonitorActivity" android:exported="true">
+        <activity android:name=".WorkspaceActivity" android:exported="false"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize"/>
+        <activity-alias android:name=".MonitorActivity" android:targetActivity=".WorkspaceActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
         <receiver android:name=".StoppedReceiver" android:exported="true"/>
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="org.arkobserver.mobile.exports" android:exported="false"
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/export_paths"/>
         </provider>
-        <activity android:name=".WorkspaceActivity" android:exported="false"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize"/>
     </application>
 </manifest>
