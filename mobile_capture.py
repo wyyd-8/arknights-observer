@@ -8,8 +8,7 @@ import struct
 from tempfile import TemporaryDirectory
 
 from match_archive import Archive, SegmentWriter
-from battle import health, player_sections
-from protocol import STARTING_BAND, STAGE, Stream, wire_keys
+from protocol import Stream, game_evidence
 
 
 def pcap_format(source):
@@ -71,13 +70,6 @@ def tcp_segment(ip):
     if length < 20 or off + length > end:
         return
     return (src, sport), (dst, dport), seq, ip[off + 13], ip[off + length:end]
-
-
-def game_evidence(kind, body):
-    if kind == 0x12C:
-        return bool((wire_keys(STAGE, body) or wire_keys(STARTING_BAND, body)) and any(player_sections(body)))
-    return (kind == 0x12E and len(body) >= 13 and 1 <= body[0] <= 4 and 2 <= body[1] <= 7
-            and 1 <= body[2] <= 99 and bool(health(body, 11)))
 
 
 class Candidate:

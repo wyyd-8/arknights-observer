@@ -101,9 +101,12 @@ def packet_stream(port):
         cleanup.callback(api.PacketMonitorUninitialize, handle)
         checked("CreateLiveSession", handle, f"Arknights-{uuid4()}", C.byref(session))
         cleanup.callback(api.PacketMonitorCloseSessionHandle, session)
-        for bit, field in ((11, "port1"), (12, "port2")):
-            rule = Constraint(name=field, fields=(1 << 5) | (1 << bit), protocol=6)
-            setattr(rule, field, port)
+        constraints = ((11, "port1"), (12, "port2")) if port is not None else ((None, "TCP"),)
+        for bit, field in constraints:
+            rule = Constraint(name=field, fields=1 << 5, protocol=6)
+            if bit is not None:
+                rule.fields |= 1 << bit
+                setattr(rule, field, port)
             checked("AddCaptureConstraint", session, C.byref(rule))
         checked("CreateRealtimeStream", handle, C.byref(cfg), C.byref(stream))
         cleanup.callback(api.PacketMonitorCloseRealtimeStream, stream)

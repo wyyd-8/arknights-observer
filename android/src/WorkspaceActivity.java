@@ -18,9 +18,12 @@ public final class WorkspaceActivity extends CaptureActivity {
     private static final String HOME = "https://observer.invalid/";
     private static final int PICK = 1, SAVE = 2;
     private final ExecutorService tasks = Executors.newSingleThreadExecutor();
-    private final ScheduledExecutorService scan = Executors.newSingleThreadScheduledExecutor();
-    private final DeviceWorkspace workspace = new DeviceWorkspace();
+    private final java.util.function.BiConsumer<String,String> syncStatus = (data, error) -> {
+        if (!error.isEmpty() && !error.equals(this.scanError)) toast("录制同步失败 · " + error);
+        this.scanError = error;
+    };
     private WebView web;
+    private android.window.OnBackInvokedCallback replayBack;
     private PyObject host;
     private volatile boolean visible;
     private String scanError = "";
@@ -59,6 +62,10 @@ public final class WorkspaceActivity extends CaptureActivity {
         s.setDomStorageEnabled(true);
         web.addJavascriptInterface(new Bridge(), "MobileObserver");
         web.setWebViewClient(new WebViewClient() {
+            @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
+                super.doUpdateVisitedHistory(v, url, reload);
+                if (Build.VERSION.SDK_INT >= 33) updateReplayBack(url);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return !allowed(r.getUrl());
             }
@@ -82,17 +89,7 @@ public final class WorkspaceActivity extends CaptureActivity {
             }
         });
         web.loadUrl(HOME);
-        scan.scheduleWithFixedDelay(() -> {
-            if (!visible) return;
-            try {
-                workspace.sync(this);
-                scanError = "";
-            } catch (Exception e) {
-                String problem = String.valueOf(e.getMessage());
-                if (!problem.equals(scanError)) toast("录制同步失败 · " + problem);
-                scanError = problem;
-            }
-        }, 0, 1, TimeUnit.SECONDS);
+        if (visible) DeviceWorkspace.observe(this, syncStatus);
     }
     private WebResourceResponse response(int code, String mime, byte[] data) {
         return new WebResourceResponse(mime, mime.startsWith("text/") || mime.contains("json") ? "UTF-8" : null,
@@ -104,7 +101,7 @@ public final class WorkspaceActivity extends CaptureActivity {
         @JavascriptInterface public String deviceState() { return captureSnapshot(); }
         @JavascriptInterface public void deviceMenu(String action) {
             runOnUiThread(() -> {
-                if (onObserverPage() && Arrays.asList("directory","game","open","update").contains(action))
+                if (onObserverPage() && Arrays.asList("directory","game","open","update","overlay").contains(action))
                     deviceAction(action);
             });
         }
@@ -192,9 +189,32 @@ public final class WorkspaceActivity extends CaptureActivity {
             });
         }
     }
-    @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    @android.annotation.TargetApi(33)
+    private void updateReplayBack(String url) {
+        String page = Uri.parse(url).getHost();
+        if (page != null && page.endsWith(".replay.invalid")) {
+            if (replayBack != null) return;
+            replayBack = this::leaveReplay;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, replayBack);
+        } else if (replayBack != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(replayBack);
+            replayBack = null;
+        }
+    }
+    private void leaveReplay() {
+        // WebView.goBack may skip an observer entry opened via asynchronous navigation.
+        web.evaluateJavascript("history.length > 1 ? history.back() : location.replace(" + JSONObject.quote(HOME) + ")", null);
+    }
+    @Override public void onBackPressed() {
+        if (web != null && web.getUrl() != null && !onObserverPage()) leaveReplay();
+        else super.onBackPressed();
+    }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); if (exportFile != null) b.putString("export",exportFile.getName()); }
-    @Override protected void onResume() { super.onResume(); visible = true; }
-    @Override protected void onPause() { visible = false; super.onPause(); }
-    @Override protected void onDestroy() { scan.shutdown(); tasks.shutdown(); if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() {
+        super.onResume(); visible = true;
+        if (web != null) DeviceWorkspace.observe(this, syncStatus);
+    }
+    @Override protected void onPause() { visible = false; DeviceWorkspace.unobserve(syncStatus); super.onPause(); }
+    @Override protected void onDestroy() { tasks.shutdown(); if (web != null) web.destroy(); super.onDestroy(); }
 }

@@ -2,6 +2,9 @@ html { --rail: clamp(200px, 19vw, 310px); font-size: min(calc((100vw - var(--rai
 body { margin: 0; background: #101618; color: #e6eeeb; }
 main { height: 100dvh; width: 100%; display: grid; grid-template-columns: minmax(0,1fr) var(--rail); }
 .gm { position: relative; overflow: hidden; min-width: 0; }
+/* Give lazy portraits a visible box before WebView has decoded the image. */
+.scard__art { aspect-ratio: auto 1 / 2; }
+.gtop__exit[hidden], .countdown[hidden] { display: none; }
 .gm__hud, .gm__hud * { pointer-events: none !important; }
 .gm__hud button:not([inert]):not([aria-disabled="true"]), .gm__hud .gtop.is-pen [data-testid="check-enemy"], .gm__hud .enemy-preview ul { pointer-events: auto !important; }
 .enemy-preview { position: absolute; top: 2.05rem; right: .26rem; display: grid; justify-items: end; gap: .05rem; font: 500 max(11px,.18rem)/1.45 "Microsoft YaHei", sans-serif; }

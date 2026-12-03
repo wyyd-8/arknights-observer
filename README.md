@@ -6,9 +6,11 @@
 
 Windows x64 用户解压便携包后双击 `Start.cmd` 即可。源码运行需要 Python 3.11 或以上版本，执行 `py -3 -m pip install Pillow` 后双击「启动观察窗.cmd」。启动监听时 Windows 会申请管理员权限以读取游戏的网络事件。用「打开回放文件」可以直接查看已有 JSON。Android 的权限、使用和构建步骤见 [Android 说明](android/README.md)。
 
+首次安装安卓版可从 [GitHub Releases](https://github.com/wyyd-8/arknights-observer/releases/latest) 下载 `ark-observer-android-kit.zip`，解压后安装观察台和 PCAPdroid。仅查看回放或已装好 PCAPdroid 时，可单独下载 `ark-observer-android.apk`。
+
 ## 权限与数据
 
-Windows 从本机 Windows Packet Monitor 读取对应 TCP 连接。Android 由 PCAPdroid 获取本地 VPN 授权，观察台经系统目录授权读取录制文件。Windows 后台 HTTP 仅绑定回环接口，Android 通过应用内 WebView 展示。
+Windows 在本机监听 IPv4 TCP，从系统连接表识别游戏进程及对应的代理连接，再用卫戍开局或回合消息确认对局。服务器端口自动识别。识别期间短暂缓存的数据仅保存在内存中，确认后从缓冲区补录对局消息。Android 由 PCAPdroid 获取本地 VPN 授权，观察台经系统目录授权读取录制文件。Windows 后台 HTTP 仅绑定回环接口，Android 通过应用内 WebView 展示。
 
 原始录制和本地对局库可能包含账号标识、玩家昵称、时间及阶段消息。常规 JSON 导出包含回放所需的玩家和对局数据。匿名导出用座位号和相对时间表示。海报可能带有玩家署名。对局保存在设备上，分享由用户发起。首次准备回放资源会从固定版本的上游仓库、发行包和其锁定的依赖源下载文件。
 
@@ -36,4 +38,4 @@ Windows 从本机 Windows Packet Monitor 读取对应 TCP 连接。Android 由 P
 
 Windows 打包脚本首次构建从 python.org 和 PyPI 下载固定版本的 CPython 嵌入包与 Pillow wheel，并核对 SHA-256。缓存放在 `dist/runtime-cache`。上游许可证随两个原始文件分发。构建完毕后，在有 Python 和 Pillow 的 Windows x64 机器上运行 `py -3 tools/test_windows_package.py -v`，可从实际 ZIP 验证环境复用、缺少 Pillow 和离线安装。
 
-在 `release.properties` 更新应用版本和递增的 Android 版本码，提交对应源码。运行 `py -3 tools/package_windows.py` 生成 `dist/ark-observer-windows.zip`。按照 [Android 构建说明](android/README.md) 生成正式签名的 `ark-observer-android.apk`。在相同源码提交上建立 `v主版本.次版本.修订号` 标签，将两个原名文件上传到该标签的正式 GitHub Release。客户端按平台读取 GitHub 提供的文件大小和 SHA-256。只推送源码或发布预发行版不会触发升级。
+在 `release.properties` 更新应用版本和递增的 Android 版本码，提交对应源码。运行 `py -3 tools/package_windows.py` 生成 `dist/ark-observer-windows.zip`。按照 [Android 构建说明](android/README.md) 生成正式签名的 `ark-observer-android.apk`。在相同源码提交上建立 `v主版本.次版本.修订号` 标签，从 PCAPdroid 官方 v2.0.5 发行页下载 APK，运行 `py -3 tools/package_android_kit.py <PCAPdroid的APK路径>`，脚本会核对上游 SHA-256 并生成安卓首次安装包。将 Windows 便携包、独立 APK 及安卓首次安装包上传到正式 GitHub Release。客户端按平台读取 GitHub 提供的文件大小和 SHA-256。只推送源码或发布预发行版不会触发升级。

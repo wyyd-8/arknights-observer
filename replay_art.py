@@ -164,7 +164,7 @@ def prepare_art(folder, game, *, season=None):
             briefing_files.add("public" + icon)
             enemy_art.setdefault(key, {"icon": icon})
     types = json.loads((season / "factions.json").read_bytes())["types"]
-    briefing_ui = {}
+    briefing_ui = {ref: path for ref, path in assets["ui"].items() if ref.startswith("bondBoardIcon/")}
     for frame in game["frames"]:
         for card in frame.get("selection", {}).get("cards", []):
             key = card.get("enemyKey")

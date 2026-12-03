@@ -1,9 +1,9 @@
 """Passive IPv4 capture for the local Arknights process on Windows."""
 
 import ctypes as C
-from collections import deque
+from collections import Counter, OrderedDict, deque
 from ctypes import wintypes as W
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from queue import Empty
 import select
 import socket
@@ -11,11 +11,10 @@ import struct
 import time
 
 from battle import player_sections
-from protocol import Stream
+from protocol import Stream, game_evidence
 from match_archive import ARCHIVE, Archive, SegmentWriter, write_sidecars
 from packet_monitor import packet_stream
 
-PORT = 6101
 KERNEL = C.WinDLL("kernel32", use_last_error=True)
 IPHLP = C.WinDLL("iphlpapi")
 KERNEL.CreateToolhelp32Snapshot.restype = W.HANDLE
@@ -55,8 +54,10 @@ def processes():
     return result
 
 
-def connections(port=PORT):
+def connections(port=None):
     owners = processes()
+    if "arknights.exe" not in owners.values():
+        return {}
     size = W.ULONG()
     fn = IPHLP.GetExtendedTcpTable
     buf = None
@@ -74,24 +75,18 @@ def connections(port=PORT):
         state, local, sport, remote, dport, pid = struct.unpack_from(
             "<I4s4s4s4sI", raw, p
         )
-        if state not in (3, 5) or pid not in owners or int.from_bytes(dport[:2], "big") != port:
+        remote_port = int.from_bytes(dport[:2], "big")
+        if state not in (3, 4, 5) or pid not in owners or (port is not None and remote_port != port):
             continue
-        flow = (local, int.from_bytes(sport[:2], "big"), remote, port)
+        flow = (local, int.from_bytes(sport[:2], "big"), remote, remote_port)
         (game if owners[pid] == "arknights.exe" else relay).append(flow)
-    return {
-        flow: [flow]
-        + [
-            r
-            for r in relay
-            if r[2:] == flow[2:]
-            and sum(g[2:] == r[2:] for g in game) == 1
-            and sum(s[2:] == r[2:] for s in relay) == 1
-        ]
-        for flow in game
-    }
+    game_counts = Counter(flow[2:] for flow in game)
+    relay_counts = Counter(flow[2:] for flow in relay)
+    aliases = {flow[2:]: flow for flow in relay if game_counts[flow[2:]] == relay_counts[flow[2:]] == 1}
+    return {flow: [flow, aliases[flow[2:]]] if flow[2:] in aliases else [flow] for flow in game}
 
 
-def segment(ip, port=PORT):
+def segment(ip):
     if len(ip) < 40 or ip[0] >> 4 != 4 or ip[9] != 6:
         return
     start = (ip[0] & 15) * 4
@@ -107,26 +102,13 @@ def segment(ip, port=PORT):
     header = (ip[start + 12] >> 4) * 4
     if header < 20 or start + header >= length:
         return
-    if dport == port:
-        return (
-            (ip[12:16], sport, ip[16:20], dport),
-            False,
-            seq,
-            ip[start + header : length],
-        )
-    if sport == port:
-        return (
-            (ip[16:20], dport, ip[12:16], sport),
-            True,
-            seq,
-            ip[start + header : length],
-        )
+    return (ip[12:16], sport, ip[16:20], dport), seq + bool(ip[start+13] & 2), ip[start + header:length]
 
 
-def capture_events(stop, port=PORT):
-    """Yield connection tables, acquisition status and TCP payloads for game flows."""
+def _owned_events(stop, port):
+    """Orient TCP payloads using Windows process ownership, including the first table poll."""
     sockets = {}
-    candidates = set()
+    paths = {}
     table = {}
     poll = 0
     capture = ExitStack()
@@ -149,17 +131,21 @@ def capture_events(stop, port=PORT):
                 latest = connections(port)
                 if latest != table:
                     table = latest
-                    candidates = {flow for group in table.values() for flow in group}
+                    paths = {}
+                    for group in table.values():
+                        for flow in group:
+                            paths[flow] = flow, False
+                            paths[flow[2:] + flow[:2]] = flow, True
                     yield "connections", table
                 for _ in range(len(pending)):
-                    seen, pkt = pending.popleft()
+                    seen, stamp, pkt = pending.popleft()
                     if now - seen > 5:
                         continue
-                    if pkt[0] in candidates:
-                        yield "segment", pkt
+                    if pkt[0] in paths:
+                        yield "segment", (*paths[pkt[0]], *pkt[1:], stamp)
                     else:
-                        pending.append((seen, pkt))
-                addresses = {f[0] for f in candidates}
+                        pending.append((seen, stamp, pkt))
+                addresses = {flow[0] for group in table.values() for flow in group}
                 for ip in set(sockets) - addresses:
                     sockets.pop(ip).close()
                 errors = []
@@ -212,58 +198,161 @@ def capture_events(stop, port=PORT):
                 except BlockingIOError:
                     pass
             for raw in batch:
-                pkt = segment(raw, port)
-                if pkt and pkt[0] in candidates:
-                    yield "segment", pkt
+                pkt = segment(raw)
+                if pkt and pkt[0] in paths:
+                    yield "segment", (*paths[pkt[0]], *pkt[1:], time.time())
                 elif pkt:
-                    pending.append((time.monotonic(), pkt))
+                    pending.append((time.monotonic(), time.time(), pkt))
     finally:
         capture.close()
         for sock in sockets.values():
             sock.close()
 
 
-def listen(stop, publish):
-    streams = {}
-    selected = {}
-    active = None
-    candidates = []
-    packets = [0, 0]
-    frames = [0, 0]
-    last_status = None
-    opening = None
-    reconnect_hint = False
-    with ExitStack() as cleanup:
-        archive = Archive()
-        cleanup.callback(archive.db.close)
-        writer = SegmentWriter(archive)
-        events = capture_events(stop)
-        cleanup.callback(events.close)
+class MatchProbe:
+    """Hold only a bounded prefix until the server identifies the match."""
+    def __init__(self):
+        self.prefix = deque()
+        self.size = 0
+        self.streams = {}
+
+    def add(self, packet):
+        flow, incoming, seq, data, stamp = packet
+        self.prefix.append(packet)
+        self.size += len(data)
+        # PktMon can report one packet at several layers on both game and relay paths.
+        # A four-player opening alone was over 530 KiB before the first proof arrived.
+        while self.size > 2 * 1024 * 1024 or len(self.prefix) > 4096 or stamp - self.prefix[0][-1] > 30:
+            self.size -= len(self.prefix.popleft()[3])
+        if not incoming:
+            return False
+        if flow not in self.streams:
+            self.streams[flow] = Stream(True)
+        stream = self.streams[flow]
+        frames = stream.feed(seq, data)
+        if sum(map(len, stream.pending.values())) > 262144:
+            del self.streams[flow]
+        return any(game_evidence(kind, body) for kind, body in frames)
+
+
+def capture_events(stop, port=None):
+    """Expose only process-owned paths confirmed by a valid game opening or phase."""
+    owners = {}
+    groups = {}
+    confirmed = {}
+    probes = OrderedDict()
+    with closing(_owned_events(stop, port)) as events:
         for event, value in events:
             if event == "connections":
-                game = active if active in value else next(iter(value), None)
-                if game != active:
-                    writer.reset()
-                    opening = None
-                    if reconnect_hint:
-                        publish("reconnect_hint", False)
-                        reconnect_hint = False
-                    active = game
-                    selected.clear()
-                    streams.clear()
-                    packets[:] = frames[:] = [0, 0]
-                    publish("connection", None)
-                candidates = value.get(game, [])
-                for key in list(streams):
-                    if key[0] not in candidates:
-                        del streams[key]
-                for direction in list(selected):
-                    if selected[direction] not in candidates:
-                        del selected[direction]
-                        packets[direction] = frames[direction] = 0
+                groups = value
+                owners = {flow: game for game, paths in groups.items() for flow in paths}
+                for game in list(probes):
+                    if game not in groups:
+                        del probes[game]
+                    else:
+                        probe = probes[game]
+                        for path in probe.streams.keys() - set(groups[game]):
+                            del probe.streams[path]
+                        if any(owners.get(pkt[0]) != game for pkt in probe.prefix):
+                            probe.prefix = deque(pkt for pkt in probe.prefix if owners.get(pkt[0]) == game)
+                            probe.size = sum(len(pkt[3]) for pkt in probe.prefix)
+                latest = {game: groups[game] for game in confirmed if game in groups}
+                if confirmed != latest:
+                    confirmed = latest
+                    yield "connections", dict(confirmed)
             elif event == "source":
-                status = value or "等待卫戍协议对局"
-                if value in ("网卡", "套接字"):
+                if value in ("网卡", "套接字") and not confirmed:
+                    value += "监听已就绪 · 等待卫戍对局消息"
+                yield event, value
+            else:
+                game = owners[value[0]]
+                if game in confirmed:
+                    yield event, value
+                    continue
+                if game not in probes:
+                    probes[game] = MatchProbe()
+                    if len(probes) > 64:
+                        probes.popitem(last=False)
+                probes.move_to_end(game)
+                probe = probes[game]
+                if probe.add(value):
+                    confirmed[game] = groups[game]
+                    yield "connections", dict(confirmed)
+                    yield "server_path", value[0]
+                    yield from (("segment", packet) for packet in probe.prefix)
+                    del probes[game]
+
+
+class MatchSession:
+    def __init__(self, archive):
+        self.writer = SegmentWriter(archive)
+        self.streams = {}
+        self.selected = {}
+        self.opening = None
+
+    def update_paths(self, paths):
+        self.streams = {key: stream for key, stream in self.streams.items() if key[0] in paths}
+        self.selected = {direction: path for direction, path in self.selected.items() if path in paths}
+
+    def append(self, flow, incoming, seq, data, stamp):
+        writer = self.writer
+        alternate = incoming in self.selected and self.selected[incoming] != flow
+        if alternate and (not incoming or writer.opening_complete):
+            return
+        key = flow, incoming
+        if key not in self.streams:
+            self.streams[key] = Stream(incoming)
+        for kind, body in self.streams[key].feed(seq, data, writer.match.effect):
+            if not (0x12C <= kind <= 0x178 or (not incoming and kind == 5)):
+                continue
+            if alternate and kind != 0x12C:
+                continue
+            if incoming and kind == 0x12C:
+                if body == self.opening:
+                    continue
+                if any(player_sections(body)):
+                    self.opening = body
+                elif alternate or self.opening is not None:
+                    continue
+            self.selected.setdefault(incoming, flow)
+            previous = writer.segment
+            result = writer.append(incoming, kind, body, stamp)
+            if result and previous != writer.segment and kind != 0x12C:
+                self.opening = None
+            if result and (result[2] or previous != writer.segment or kind in (0x12C, 0x12E)):
+                yield result
+
+
+def listen(stop, publish):
+    sessions = {}
+    owners = {}
+    active = None
+    last_status = None
+    reconnect_hint = False
+    archive = Archive()
+    with closing(archive.db), closing(capture_events(stop)) as events:
+        for event, value in events:
+            if event == "connections":
+                owners = {flow: game for game, paths in value.items() for flow in paths}
+                for game in sessions.keys() - value.keys():
+                    del sessions[game]
+                for game, paths in value.items():
+                    if game not in sessions:
+                        sessions[game] = MatchSession(archive)
+                    sessions[game].update_paths(paths)
+                # The newest verified connection drives the live window during handover.
+                latest = next(reversed(value), None)
+                if latest != active:
+                    active = latest
+                    publish("connection", None)
+                    if active is not None and sessions[active].writer.segment:
+                        publish("archived", (sessions[active].writer.segment, None, None))
+            elif event == "server_path":
+                sessions[owners[value]].selected[True] = value
+            elif event == "source":
+                status = value
+                if active is not None and value in ("网卡", "套接字"):
+                    writer = sessions[active].writer
                     status = f"后台记录中 · R{writer.round}" if writer.round else "已识别对局连接"
                     if writer.map_id:
                         status += f" · 已收到地图 {writer.map_id}"
@@ -274,43 +363,18 @@ def listen(stop, publish):
                 if status != last_status:
                     last_status = status
                     publish("status", status)
-            elif event == "segment":
-                flow, incoming, seq, data = value
-                alternate = incoming in selected and selected[incoming] != flow
-                if flow not in candidates or (alternate and (not incoming or writer.opening_complete)):
-                    continue
-                key = (flow, incoming)
-                if not alternate:
-                    packets[incoming] += 1
-                stream = streams.get(key)
-                if stream is None:
-                    stream = streams[key] = Stream(incoming)
-                for kind, body in stream.feed(seq, data, writer.match.effect):
-                    if alternate and kind != 0x12C:
-                        continue
-                    if incoming and kind == 0x12C:
-                        if body == opening:
-                            continue
-                        if any(player_sections(body)):
-                            opening = body
-                        elif alternate or opening is not None:
-                            continue
-                    if incoming not in selected:
-                        selected[incoming] = flow
-                    frames[incoming] += 1
-                    stamp = time.time()
-                    previous = writer.segment
-                    result = writer.append(incoming, kind, body, stamp)
-                    if result and previous != writer.segment and kind != 0x12C:
-                        opening = None
-                    needs_hint = writer.needs_reconnect
-                    if needs_hint != reconnect_hint:
-                        publish("reconnect_hint", needs_hint)
-                        reconnect_hint = needs_hint
-                    if result and (result[2] or previous != writer.segment or kind in (0x12C,0x12E)):
-                        if result[2]:
-                            try:
-                                write_sidecars(result[2], writer.start, ARCHIVE.parent.parent)
-                            except OSError as exc:
-                                publish("status", f"对局已保存，附加日志写入失败 · {exc}")
+            else:
+                game = owners[value[0]]
+                session = sessions[game]
+                for result in session.append(*value):
+                    if result[2]:
+                        try:
+                            write_sidecars(result[2], session.writer.start, ARCHIVE.parent.parent)
+                        except OSError as exc:
+                            publish("status", f"对局已保存，附加日志写入失败 · {exc}")
+                    if game == active:
                         publish("archived", result)
+            needs_hint = active is not None and sessions[active].writer.needs_reconnect
+            if needs_hint != reconnect_hint:
+                publish("reconnect_hint", needs_hint)
+                reconnect_hint = needs_hint

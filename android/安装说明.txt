@@ -1,0 +1,20 @@
+卫戍观察台 · Android 首次安装
+
+仅查看回放或导出海报时，安装 ark-observer-android.apk 即可。
+要实时监听，请同时安装包内的 PCAPdroid_v2.0.5.apk。已装有兼容版本的用户可以直接使用。
+
+1. 解压此文件，再分别点开需要的 APK 安装。支持 Android 10 及以上的 ARM64 和 x86_64 设备。
+2. 打开「卫戍观察台」，点「启动监听」。按提示允许 PCAPdroid 的控制请求和系统 VPN 连接请求。
+3. 首次选择录制目录时，选择 Download/PCAPdroid 并确认授权。需要在游戏上显示敌情时，允许观察台「显示在其他应用的上层」。可在省略号菜单中关闭悬浮窗。
+4. 完成对局后在观察台点「停止监听」。可从对局记录查看运营回放，或导出匿名 JSON 和海报。
+
+旧调试版的签名与正式版不同。需要迁移时，先导出想保留的回放，保留 Download/PCAPdroid 中的原始录制，再卸载调试版并安装正式版。
+
+PCAPdroid 由 Emanuele Faranda 及贡献者开发。随包提供上游 v2.0.5 原签名 APK。
+上游发行页 https://github.com/emanuele-f/PCAPdroid/releases/tag/v2.0.5
+对应源码与构建说明 https://github.com/emanuele-f/PCAPdroid/tree/v2.0.5
+下载该版本源码及其子模块可运行
+git clone --branch v2.0.5 --recurse-submodules https://github.com/emanuele-f/PCAPdroid.git
+卫戍观察台的对应源码见本安装包所在 GitHub Release 的同名版本标签。
+项目主页 https://github.com/wyyd-8/arknights-observer
+GNU GPL 第三版许可全文见 COPYING.txt。各依赖的版权与许可声明随原项目分发。

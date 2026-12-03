@@ -9,9 +9,38 @@ import com.chaquo.python.*;
 import com.chaquo.python.android.AndroidPlatform;
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.BiConsumer;
 import java.util.zip.*;
 
 final class DeviceWorkspace {
+    // Both the activity and the floating window share one PCAP cursor on one worker.
+    private static final DeviceWorkspace shared = new DeviceWorkspace();
+    private static final ScheduledExecutorService scanner = Executors.newSingleThreadScheduledExecutor();
+    private static final Set<BiConsumer<String,String>> listeners = new CopyOnWriteArraySet<>();
+    private static ScheduledFuture<?> polling;
+
+    static synchronized void observe(Context context, BiConsumer<String,String> listener) {
+        listeners.add(listener);
+        if (polling != null) return;
+        Context app = context.getApplicationContext();
+        polling = scanner.scheduleWithFixedDelay(() -> {
+            String data = "{}", error = "";
+            try {
+                shared.sync(app);
+                data = engine(app).callAttr("overlay_json").toString();
+            } catch (Exception e) { error = String.valueOf(e.getMessage()); }
+            for (BiConsumer<String,String> callback : listeners) callback.accept(data, error);
+        }, 0, 1, TimeUnit.SECONDS);
+    }
+
+    static synchronized void unobserve(BiConsumer<String,String> listener) {
+        listeners.remove(listener);
+        if (listeners.isEmpty() && polling != null) {
+            polling.cancel(false);
+            polling = null;
+        }
+    }
     private static PyObject host;
     private final Map<String, Long> synced = new HashMap<>();
 

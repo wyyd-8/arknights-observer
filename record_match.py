@@ -4,7 +4,7 @@ import argparse
 from collections import Counter
 from contextlib import closing
 import ctypes
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import msvcrt
 from pathlib import Path
@@ -13,35 +13,40 @@ import sys
 import threading
 import time
 
-from live_capture import PORT, capture_events
+from live_capture import capture_events
 from protocol import ROOT, STAGE, Stream, wire_keys
 
 
-def now():
-    return datetime.now().astimezone().isoformat(timespec="milliseconds")
+def now(stamp=None):
+    moment = datetime.now(timezone.utc) if stamp is None else datetime.fromtimestamp(stamp, timezone.utc)
+    return moment.astimezone().isoformat(timespec="milliseconds")
 
 
 class Recorder:
     def __init__(self, output):
         self.output = output
         self.links = {}
+        self.owners = {}
         self.streams = {}
         self.next_link = 1
         self.frames = Counter()
         self.segments = Counter()
         self.mark = 0
 
-    def write(self, event, **fields):
-        row = {"time": now(), "event": event, **fields}
+    def write(self, event, *, stamp=None, **fields):
+        row = {"time": now(stamp), "event": event, **fields}
         self.output.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     def connections(self, table):
-        current = {flow for paths in table.values() for flow in paths}
-        for flow in self.links.keys() - current:
+        current = {flow: game for game, paths in table.items() for flow in paths}
+        for flow in list(self.links):
+            if self.owners[flow] == current.get(flow):
+                continue
             link = self.links.pop(flow)
             self.write("disconnect", link=link)
             for direction in (False, True):
                 self.streams.pop((flow, direction), None)
+        self.owners = current
         for game, paths in table.items():
             for flow in paths:
                 if flow in self.links:
@@ -52,17 +57,17 @@ class Recorder:
                            path="client" if flow == game else "relay",
                            local_port=flow[1], remote_port=flow[3])
 
-    def segment(self, flow, incoming, seq, data):
+    def segment(self, flow, incoming, seq, data, stamp):
         link = self.links[flow]
         direction = "in" if incoming else "out"
         self.segments[direction] += 1
-        self.write("segment", link=link, direction=direction, seq=seq, payload=data.hex())
+        self.write("segment", stamp=stamp, link=link, direction=direction, seq=seq, payload=data.hex())
         key = flow, incoming
         if key not in self.streams:
             self.streams[key] = Stream(incoming)
         for kind, body in self.streams[key].feed(seq, data):
             self.frames[direction] += 1
-            self.write("message", link=link, direction=direction, kind=hex(kind),
+            self.write("message", stamp=stamp, link=link, direction=direction, kind=hex(kind),
                        size=len(body), body=body.hex())
             if incoming and kind == 0x12C:
                 maps = wire_keys(STAGE, body)
@@ -103,7 +108,7 @@ def record(port):
                     elif event == "segment":
                         recorder.segment(*value)
                     elif event == "source":
-                        current = value or f"等待游戏对局连接（TCP {port}）"
+                        current = value or "等待卫戍协议对局"
                         if value in ("网卡", "套接字"):
                             current = f"已识别对局连接 · {value}录制中"
                         if current != status:
@@ -171,13 +176,13 @@ def summary(path):
 
 def main():
     parser = argparse.ArgumentParser(description="卫戍协议群体模拟只读录制")
-    parser.add_argument("--port", type=int, default=PORT, help="对局远端 TCP 端口")
+    parser.add_argument("--port", type=int, help="仅检查指定远端 TCP 端口，默认自动识别")
     parser.add_argument("--summary", type=Path, metavar="JSONL", help="查看已录或在录文件")
     args = parser.parse_args()
     if args.summary:
         summary(args.summary)
         return
-    if not 1 <= args.port <= 65535:
+    if args.port is not None and not 1 <= args.port <= 65535:
         parser.error("端口须为 1–65535")
     if not ctypes.windll.shell32.IsUserAnAdmin():
         params = subprocess.list2cmdline([str(Path(__file__).resolve()), *sys.argv[1:]])

@@ -187,6 +187,9 @@ function showHeader() {
     el('device-game').disabled = device.state !== 'idle' || device.pending;
     el('device-game').textContent = '选择游戏服 · '+device.game;
     el('device-open').hidden = !device.games;
+    el('device-overlay').hidden = false;
+    el('device-overlay').disabled = device.pending;
+    el('device-overlay').textContent = device.overlayEnabled ? '禁用悬浮窗' : '启用悬浮窗';
     el('check-update').textContent = device.updateLabel;
     el('check-update').disabled = !device.updateEnabled;
     el('update-banner').hidden = !device.updateAvailable;
@@ -602,7 +605,7 @@ for (const box of [el('log'), el('bonds')]) {
 clearView();refresh();setInterval(refresh,1000);
 
 if (mobile) {
-  for (const name of ['open','game']) {
+  for (const name of ['open','game','overlay']) {
     el('device-'+name).onclick=()=>{document.querySelector('.menu').open=false;mobile.deviceMenu(name);};
   }
   el('device-directory').onclick=()=>mobile.deviceMenu('directory');

@@ -9,6 +9,7 @@ public final class StoppedReceiver extends BroadcastReceiver {
         if ("com.emanuelef.remote_capture.CaptureStatus".equals(intent.getAction())
                 && !intent.getBooleanExtra("running", true)) {
             context.getSharedPreferences("monitor", 0).edit().putBoolean("recheck", true).apply();
+            context.stopService(new Intent(context, EnemyOverlayService.class));
         }
     }
 }

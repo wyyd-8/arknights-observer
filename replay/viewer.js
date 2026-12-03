@@ -19,6 +19,8 @@ import { standInRecord, unitForm } from '/shared/standIn.js';
 import { meleeOnHighGround } from '/shared/highGround.js';
 
 const el = id => document.getElementById(id);
+const exitReplay = window.MobileObserver ? () => history.back()
+  : () => window.close();
 el('rail-toggle').onclick = event => {
   const closed = document.documentElement.classList.toggle('rail-closed');
   event.currentTarget.textContent = closed ? '展开时间线' : '收起时间线';
@@ -571,6 +573,7 @@ async function start() {
     detailContext = { pieces: new Map([...pieces].map(([uid, piece]) => [uid, { piece }])), priv, bonds, slots };
     paintDetail();
     render(html`<${TopBar} pub=${pub} priv=${priv} held=${true} config=${values.config} onDrawer=${openInfo}
+        onExit=${exitReplay}
         frozenAt=${frame.timestamp != null ? frame.timestamp * 1000 : null} pen=${pen}
         penAvail=${Array.isArray(enemies)} onPen=${togglePen} />
       ${!pen && state.bonds && html`<div class="gm__bonds"><${BondStrip} bonds=${bonds} /></div>`}
@@ -589,6 +592,12 @@ async function start() {
           </li>`)}</ul>`}
       </section>`, el('hud'));
     for (const control of el('hud').querySelectorAll('button, [tabindex]')) {
+      if (control.matches('.gtop__exit')) {
+        control.inert = false;
+        control.title = window.MobileObserver ? '返回观察台' : '关闭运营回放';
+        control.setAttribute('aria-label', control.title);
+        continue;
+      }
       control.inert = !((checkpoints.length && control.matches('.team__btn')) || control.matches('.scard, .enemy-summary, [data-testid="check-enemy"]') ||
         control.matches('[data-testid="check-player"]'));
     }

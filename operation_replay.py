@@ -453,6 +453,13 @@ class ReplayServer(BaseHTTPRequestHandler):
         self.routes = routes
         super().__init__(*args, **kwargs)
 
+    def handle(self):
+        # Closing the replay tab cancels its in-flight asset requests.
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
     def do_GET(self):
         if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
             self.send_error(403)
@@ -468,7 +475,7 @@ class ReplayServer(BaseHTTPRequestHandler):
                 return
             return self.send_bytes(payload, "application/json")
         if path in self.routes and isinstance(self.routes[path], bytes):
-            return self.send_bytes(self.routes[path], "application/json")
+            return self.send_bytes(self.routes[path], mimetypes.guess_type(path)[0] or "application/json")
         for prefix, root in self.routes.items():
             if not isinstance(root, Path) or not path.startswith(prefix):
                 continue
@@ -554,7 +561,11 @@ def replay_routes(game):
             if STAGE.fullmatch(stage.encode()):
                 board_routes[f"/board-assets/{stage}.json"] = partial(board_assets, stage)
         art["canLoadBoardAssets"] = True
-    routes = {**board_routes, "/record.json": payload, "/portraits.json": json.dumps(art).encode(),
+    # Newer upstream builds moved the bond HUD out of game.css into its own sheet.
+    panels = ("game-panels.css", "bond.css")
+    panel_css = "".join(f'@import url("/css/screens/{name}");\n' for name in panels
+                        if (dep / "public/css/screens" / name).is_file())
+    routes = {**board_routes, "/replay-panels.css": panel_css.encode(), "/record.json": payload, "/portraits.json": json.dumps(art).encode(),
               "/data/local-assets.json": json.dumps(local).encode(), "/data/local-fx.json": b'{}',
               "/assets/": art_root / "public/assets", "/sim/": dep / "server/sim",
               "/avatars/": avatars, "/season/": season,

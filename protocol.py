@@ -1484,6 +1484,14 @@ class Match:
         return []
 
 
+def game_evidence(kind, body):
+    """Only complete, structured server messages identify a match connection."""
+    if kind == 0x12C:
+        return bool((wire_keys(STAGE, body) or wire_keys(STARTING_BAND, body)) and any(player_sections(body)))
+    return (kind == 0x12E and len(body) >= 13 and 1 <= body[0] <= 4 and 2 <= body[1] <= 7
+            and 1 <= body[2] <= 99 and bool(health(body, 11)))
+
+
 class Stream:
     """Incremental TCP reassembly with bounded reordering and late-attach resync."""
 

@@ -5,6 +5,7 @@ import android.content.*;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.DocumentsContract;
+import android.provider.Settings;
 import org.json.JSONObject;
 import org.json.JSONException;
 import android.widget.*;
@@ -15,6 +16,7 @@ abstract class CaptureActivity extends Activity {
     private static final String ENGINE = "com.emanuelef.remote_capture";
     private static final String[] PACKAGES = {"com.hypergryph.arknights", "com.hypergryph.arknights.bilibili"};
     private static final int START = 101, STOP = 102, STATUS = 103, TREE = 104;
+    private static final int OVERLAY_START = 105, OVERLAY_MENU = 106;
     private SharedPreferences prefs;
     private AndroidUpdates updates;
     private String updateLabel = "检查更新";
@@ -56,9 +58,10 @@ abstract class CaptureActivity extends Activity {
 
     private void refreshView() {
         boolean active = active();
-        String state = pending == START ? "starting" : pending == STOP ? "stopping" : active ? "running" : "idle";
+        String state = pending == START || pending == OVERLAY_START ? "starting" : pending == STOP ? "stopping" : active ? "running" : "idle";
         String message = prefs.getString("message", "监听未启动");
-        if (pending == START) message = "等待采集授权";
+        if (pending == OVERLAY_START) message = "等待悬浮窗授权";
+        else if (pending == START) message = "等待采集授权";
         else if (pending == STOP) message = "正在停止监听";
         else if (active && !prefs.contains("tree")) message = "录制中";
         else if (!active && installed.isEmpty()) message = "未找到已安装的明日方舟";
@@ -67,6 +70,7 @@ abstract class CaptureActivity extends Activity {
                     .put("pending",pending != 0).put("games",installed.size())
                     .put("game",gameName(selected())).put("directory",prefs.contains("tree"))
                     .put("version",BuildConfig.VERSION_NAME)
+                    .put("overlayEnabled",overlayEnabled())
                     .put("updateLabel",updateLabel).put("updateEnabled",updateEnabled)
                     .put("updateAvailable",updateAvailable).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
@@ -81,7 +85,7 @@ abstract class CaptureActivity extends Activity {
                     prefs.edit().putString("game", installed.get(index)).apply();
                     dialog.dismiss();
                     refreshView();
-                    if (startAfter) control(START);
+                    if (startAfter) startCapture();
                 }).setNegativeButton("取消", null).show();
     }
 
@@ -105,7 +109,18 @@ abstract class CaptureActivity extends Activity {
             case "start":
                 if (active() || pending != 0 || installed.isEmpty()) return;
                 if (installed.size() > 1 && !installed.contains(prefs.getString("game",""))) chooseGame(true);
-                else control(START);
+                else startCapture();
+                break;
+            case "overlay":
+                if (pending != 0) break;
+                if (overlayEnabled()) {
+                    prefs.edit().putBoolean("overlayDisabled",true).apply();
+                } else if (!Settings.canDrawOverlays(this)) {
+                    requestOverlay(OVERLAY_MENU);
+                    break;
+                } else prefs.edit().putBoolean("overlayDisabled",false).apply();
+                updateOverlayService();
+                refreshView();
                 break;
             case "stop": if (active()) control(STOP); break;
             case "directory": if (active() && !prefs.contains("tree")) directory(); break;
@@ -116,6 +131,37 @@ abstract class CaptureActivity extends Activity {
                 break;
             case "update": if (updateEnabled) updates.open(); break;
         }
+    }
+
+    private boolean overlayEnabled() {
+        return !prefs.getBoolean("overlayDisabled",false)
+                && (!prefs.getBoolean("overlayAsked",false) || Settings.canDrawOverlays(this));
+    }
+
+    private void startCapture() {
+        if (!prefs.getBoolean("overlayDisabled",false) && !prefs.getBoolean("overlayAsked",false)
+                && !Settings.canDrawOverlays(this)) requestOverlay(OVERLAY_START);
+        else control(START);
+    }
+
+    private void requestOverlay(int request) {
+        prefs.edit().putBoolean("overlayAsked",true).apply();
+        pending = request;
+        refreshView();
+        try {
+            startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())),request);
+        } catch (ActivityNotFoundException e) {
+            pending = 0;
+            Toast.makeText(this,"请在系统设置中允许卫戍观察台显示悬浮窗",Toast.LENGTH_LONG).show();
+            if (request == OVERLAY_START) control(START); else refreshView();
+        }
+    }
+
+    private void updateOverlayService() {
+        Intent service = new Intent(this,EnemyOverlayService.class);
+        if (EnemyOverlayService.wanted(this)) startForegroundService(service);
+        else stopService(service);
     }
 
     private void control(int request) {
@@ -156,20 +202,31 @@ abstract class CaptureActivity extends Activity {
     @Override protected void onRestart() { super.onRestart(); checkOnResume = pending == 0; }
     @Override protected void onResume() {
         super.onResume();
+        refreshView();
         String old = prefs.getString("tree", "");
         if (!old.isEmpty() && getContentResolver().getPersistedUriPermissions().stream()
                 .noneMatch(grant -> grant.isReadPermission() && old.equals(grant.getUri().toString()))) {
             prefs.edit().remove("tree").apply();
             refreshView();
         }
-        if (pending == 0 && active() && (checkOnResume || prefs.getBoolean("recheck", false))) {
+        if (pending == 0 && active() && checkOnResume) {
             checkOnResume = false;
-            prefs.edit().remove("recheck").apply();
             control(STATUS);
         }
     }
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        if (pending == 0) updateOverlayService();
+    }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == OVERLAY_START || request == OVERLAY_MENU) {
+            pending = 0;
+            prefs.edit().putBoolean("overlayDisabled",!Settings.canDrawOverlays(this)).apply();
+            refreshView();
+            if (request == OVERLAY_START) control(START);
+            return;
+        }
         if (request < START || request > TREE) return;
         if (request == TREE) {
             pending = 0;
@@ -192,11 +249,11 @@ abstract class CaptureActivity extends Activity {
         if (result != RESULT_OK) {
             edit.putString("message", request == START ? "未启动监控 · 请求已取消或启动失败" : "采集服务未确认操作");
         } else if (request == START) {
-            edit.putBoolean("active", true).putString("message", "监控中")
+            edit.remove("recheck").putBoolean("active", true).putString("message", "监控中")
                 .putString("file", proposedName).putString("game", selected());
         } else {
             boolean running = request == STATUS && data != null && data.getBooleanExtra("running", false);
-            edit.putBoolean("active", running).putString("message", running ? "监控中" : "监控已停止");
+            edit.remove("recheck").putBoolean("active", running).putString("message", running ? "监控中" : "监控已停止");
         }
         edit.apply();
         refreshView();

@@ -18,6 +18,7 @@ views = OrderedDict()
 capture_state = {"state": "idle", "message": "监听未启动", "segment": None, "hint": False}
 scanner = threading.local()
 recording_name = None
+overlay = {}
 
 
 def init(files, code, art):
@@ -48,14 +49,43 @@ def recording(active, directory, filename):
     with lock:
         if recording_name != filename:
             capture_state.update(segment=None, hint=False)
+            overlay.clear()
         recording_name = filename
         capture_state["state"] = "running" if active else "idle"
         if not active:
+            overlay.clear()
             capture_state.update(message="监听已停止", segment=None, hint=False)
         elif not directory:
             capture_state["message"] = "录制中 · 请连接录制目录以查看实时数据"
         elif not capture_state["segment"]:
             capture_state["message"] = "录制中 · 等待对局"
+
+
+def enemy_overlay(writer):
+    from rulesets import rules
+    if not writer:
+        return {"status": "等待连接"}
+    if writer.terminal:
+        return {"status": "已结算"}
+    match = writer.match
+    number, _, _, rows, phase, _ = match.display_state()
+    if not number:
+        return {"status": "等待开局"}
+    battle = match.battle
+    relay = phase == 5
+    known = bool(rows) or (phase == 3 and battle.prep_wave_known
+                           or phase == 4 and battle.view_seat in battle.instances
+                           or relay and battle.report is not None and battle.report.relay_ids is not None)
+    names = rules().enemies
+    ordered = sorted(rows, key=lambda row: (row[0] or 0, row[3] == 1, -row[2], row[1]))
+    return {"status": "建议重连" if writer.needs_reconnect else "录制中", "round": number,
+            "relay": relay, "own": match.seat, "total": sum(r[2] for r in rows) if known else None,
+            "rows": [[seat, names.get(key, key), count, kind] for seat, key, count, kind in ordered]}
+
+
+def overlay_json():
+    with lock:
+        return json.dumps(overlay or {"status": "等待对局"}, ensure_ascii=False)
 
 
 class PortArchive:
@@ -64,6 +94,7 @@ class PortArchive:
         self.key = key
         self.stage = Archive(Path(":memory:"))
         self.streams = {}
+        self.closed_segments = set()
 
     def publish(self, target):
         # The scratch archive has deterministic, file-local identifiers. Preserve
@@ -150,6 +181,13 @@ class FileTail:
             self.ports[port] = PortArchive(key)
         archive = self.ports[port]
         decode_tcp(tcp, stamp, archive.stage, archive.streams)
+        # A server FIN ends incoming enemy updates. Keep the archived segment,
+        # but stop advertising its last round as live while back in the lobby.
+        flow, incoming, _, flags, _ = tcp
+        if incoming and flags & 1 and flow in archive.streams:
+            _, writer, _ = archive.streams[flow]
+            if writer.segment:
+                archive.closed_segments.add(writer.segment)
 
     def publish(self, target):
         latest = None
@@ -162,7 +200,7 @@ class FileTail:
                 original = target.execute("SELECT original FROM mobile_segments WHERE source=? AND segment=?",
                                           (archive.key,segment)).fetchone()[0]
                 writer = next((w for _,w,_ in archive.streams.values() if w.segment == original), None)
-                latest = (stamp, segment, writer)
+                latest = (stamp, segment, writer, original in archive.closed_segments)
         return latest
 
 
@@ -216,8 +254,10 @@ def sync_file(fd, live=False):
             scanner.tail = None
             raise
         if live and latest:
-            _, segment, writer = latest
+            _, segment, writer, closed = latest
             with lock:
+                overlay.clear()
+                overlay.update(enemy_overlay(None if closed and writer and not writer.terminal else writer))
                 capture_state.update(segment=segment, hint=bool(writer and writer.needs_reconnect),
                     message=f"录制中 · 第 {writer.round} 回合" if writer and writer.round else "录制中 · 已收到开局资料")
         return "对局已同步" if latest else "尚未识别到卫戍对局"

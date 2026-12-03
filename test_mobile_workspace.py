@@ -1,5 +1,6 @@
 import importlib.util
 import hashlib
+import json
 import os
 from pathlib import Path
 import struct
@@ -66,12 +67,15 @@ class FolderSyncTests(unittest.TestCase):
                 file.write_bytes(raw[:-9])
                 with patch("match_archive.RULESET_VERSION", "act3autochess-v3_1"):
                     sync()
+                self.assertEqual(json.loads(host.overlay_json())["round"],1)
                 a.rename_game(1,"我的测试")
                 host.scanner.tail.close()
                 host.scanner.tail = None
                 file.write_bytes(raw)
                 sync()
                 sync()
+                self.assertEqual(json.loads(host.overlay_json())["round"],2)
+                self.assertIsNone(json.loads(host.overlay_json())["total"])
                 row = a.segments(1)[0]
                 self.assertEqual(row["version"], "act3autochess-v3_1")
                 self.assertEqual(a.export(1, anonymous=True)["version"], "act3autochess-v3_1")
@@ -81,6 +85,7 @@ class FolderSyncTests(unittest.TestCase):
                 host.scanner.tail.close()
                 host.scanner.tail = None
                 host.recording(False, True, "")
+                self.assertNotIn("round",json.loads(host.overlay_json()))
                 sync()
                 self.assertFalse(a.segments(1))
             finally:
