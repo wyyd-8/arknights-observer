@@ -16,8 +16,8 @@ def pcap(records):
     return data
 
 
-def incoming_tcp(version, seq, payload):
-    tcp = struct.pack(">HHIIBBHHH", 6101, 32001, seq, 0, 5 << 4, 16, 10000, 0, 0) + payload
+def incoming_tcp(version, seq, payload, port=6101):
+    tcp = struct.pack(">HHIIBBHHH", port, 32001, seq, 0, 5 << 4, 16, 10000, 0, 0) + payload
     if version == 6:
         # Destination options before the TCP header.
         return struct.pack(">IHBB32x", 6 << 28, len(tcp) + 8, 60, 64) + bytes([6]) + bytes(7) + tcp
@@ -25,6 +25,16 @@ def incoming_tcp(version, seq, payload):
 
 
 class MobileCaptureTests(unittest.TestCase):
+    def test_same_local_socket_and_sequence_on_both_game_ports(self):
+        body = bytes([1, 3, 1]) + bytes(8) + bytes([0, 1, 1]) + bytes(13)
+        frame = struct.pack(">II", len(body), 0x12e) + body
+        raw = pcap([incoming_tcp(6, seq, data, port) for seq,data in ((100,frame[:6]),(106,frame[6:]))
+                    for port in (6100,6101,6000)])
+        archive = Archive(Path(":memory:"))
+        with closing(archive.db):
+            self.assertEqual(decode(BytesIO(raw), archive)["in"], 4)
+            self.assertEqual(archive.db.execute("SELECT count(*) FROM segments").fetchone()[0], 2)
+
     def test_truncated_record_is_not_a_successful_import(self):
         with self.assertRaisesRegex(ValueError, "未写完"):
             list(packets(BytesIO(pcap([bytes(60)])[:-1])))

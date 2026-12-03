@@ -11,6 +11,9 @@ from match_archive import Archive, SegmentWriter
 from protocol import Stream
 
 
+GAME_PORTS = (6101, 6100)
+
+
 def pcap_format(source):
     formats = {b"\xd4\xc3\xb2\xa1": ("<", 1e6), b"\xa1\xb2\xc3\xd4": (">", 1e6),
                b"\x4d\x3c\xb2\xa1": ("<", 1e9), b"\xa1\xb2\x3c\x4d": (">", 1e9)}
@@ -43,7 +46,8 @@ def packets(source):
     return pcap_records(source, pcap_format(source))
 
 
-def game_tcp(ip, port):
+def game_tcp(ip, port=None):
+    ports = GAME_PORTS if port is None else (port,)
     if not ip:
         return
     version = ip[0] >> 4
@@ -67,38 +71,42 @@ def game_tcp(ip, port):
         return
     sport, dport, seq = struct.unpack_from(">HHI", ip, off)
     length = (ip[off + 12] >> 4) * 4
-    if length < 20 or off + length > end or port not in (sport, dport):
+    if length < 20 or off + length > end or (sport not in ports and dport not in ports):
         return
-    incoming = sport == port
-    flow = (dst, dport, src) if incoming else (src, sport, dst)
+    incoming = sport in ports
+    flow = (dst, dport, src, sport) if incoming else (src, sport, dst, dport)
     return flow, incoming, seq, ip[off + 13], ip[off + length:end]
 
 
-def decode(source, archive, port=6101):
+def decode(source, archive, port=None):
     return decode_records(packets(source), archive, {}, port)
 
 
-def decode_records(records, archive, sessions, port=6101):
+def decode_records(records, archive, sessions, port=None):
     totals = Counter()
     for stamp, ip in records:
         totals["packets"] += 1
         tcp = game_tcp(ip, port)
         if tcp is None:
             continue
-        flow, incoming, seq, flags, data = tcp
-        totals["in" if incoming else "out"] += 1
-        syn = bool(flags & 2)
-        if flags & 4:
-            sessions.pop(flow, None)
-            continue
-        # Client SYN starts a new incarnation even if the local port was reused.
-        if flow not in sessions or (syn and not incoming and sessions[flow][0] != seq):
-            sessions[flow] = (seq if syn and not incoming else None, SegmentWriter(archive),
-                              (Stream(False), Stream(True)))
-        _, writer, streams = sessions[flow]
-        for kind, body in streams[incoming].feed(seq + syn, data, writer.match.effect):
-            writer.append(incoming, kind, body, stamp)
+        totals["in" if tcp[1] else "out"] += 1
+        decode_tcp(tcp, stamp, archive, sessions)
     return totals
+
+
+def decode_tcp(tcp, stamp, archive, sessions):
+    flow, incoming, seq, flags, data = tcp
+    syn = bool(flags & 2)
+    if flags & 4:
+        sessions.pop(flow, None)
+        return
+    # Client SYN starts a new incarnation even if the local port was reused.
+    if flow not in sessions or (syn and not incoming and sessions[flow][0] != seq):
+        sessions[flow] = (seq if syn and not incoming else None, SegmentWriter(archive),
+                          (Stream(False), Stream(True)))
+    _, writer, streams = sessions[flow]
+    for kind, body in streams[incoming].feed(seq + syn, data, writer.match.effect):
+        writer.append(incoming, kind, body, stamp)
 
 
 def convert(path, output, anonymous=False):

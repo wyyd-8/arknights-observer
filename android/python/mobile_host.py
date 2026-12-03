@@ -16,7 +16,7 @@ lock = threading.RLock()
 sync_lock = threading.Lock()
 views = OrderedDict()
 capture_state = {"state": "idle", "message": "监听未启动", "segment": None, "hint": False}
-tail = None
+scanner = threading.local()
 recording_name = None
 
 
@@ -58,13 +58,12 @@ def recording(active, directory, filename):
             capture_state["message"] = "录制中 · 等待对局"
 
 
-class Tail:
+class PortArchive:
     def __init__(self, key):
         from match_archive import Archive
         self.key = key
         self.stage = Archive(Path(":memory:"))
         self.streams = {}
-        self.offset = 24
 
     def publish(self, target):
         # The scratch archive has deterministic, file-local identifiers. Preserve
@@ -130,10 +129,47 @@ class Tail:
                 break
 
 
+class FileTail:
+    def __init__(self, source):
+        self.source = source
+        self.offset = 24
+        self.ports = {}
+
+    def close(self):
+        for port in self.ports.values():
+            port.stage.db.close()
+
+    def feed(self, stamp, ip):
+        from mobile_capture import decode_tcp, game_tcp
+        tcp = game_tcp(ip)
+        if tcp is None:
+            return
+        port = tcp[0][-1]
+        if port not in self.ports:
+            # Keep the original 6101 packet/segment ordinals, including deleted records.
+            key = self.source if port == 6101 else f"{self.source}:{port}"
+            self.ports[port] = PortArchive(key)
+        archive = self.ports[port]
+        decode_tcp(tcp, stamp, archive.stage, archive.streams)
+
+    def publish(self, target):
+        latest = None
+        for archive in self.ports.values():
+            segment = archive.publish(target)
+            if segment is None:
+                continue
+            stamp = target.execute("SELECT last FROM segments WHERE id=?", (segment,)).fetchone()[0]
+            if latest is None or stamp > latest[0]:
+                original = target.execute("SELECT original FROM mobile_segments WHERE source=? AND segment=?",
+                                          (archive.key,segment)).fetchone()[0]
+                writer = next((w for _,w,_ in archive.streams.values() if w.segment == original), None)
+                latest = (stamp, segment, writer)
+        return latest
+
+
 def sync_file(fd, live=False):
     """Resume at complete PCAP records; persist the packet rows and cursor together."""
-    from mobile_capture import decode_records, pcap_format, pcap_records
-    global tail
+    from mobile_capture import pcap_format, pcap_records
     with os.fdopen(fd, "rb") as source, sync_lock, archive() as dest:
         size = os.fstat(source.fileno()).st_size
         if live and size < 40:
@@ -148,40 +184,43 @@ def sync_file(fd, live=False):
         first_end = source.tell()
         source.seek(0)
         key = hashlib.sha256(source.read(first_end)).hexdigest()
-        previous = dest.db.execute("SELECT consumed FROM mobile_files WHERE source=?", (key,)).fetchone()
-        if previous and previous[0] == size and (not live or capture_state["segment"]):
+        # A legacy byte cursor meant only 6101 was checked. Re-read such files once.
+        cursor_key = key + ":6100+6101"
+        previous = dest.db.execute("SELECT consumed FROM mobile_files WHERE source=?", (cursor_key,)).fetchone()
+        tail = getattr(scanner, "tail", None)
+        if previous and previous[0] == size and (not live or (tail and tail.source == key and tail.offset == size
+                                                               and capture_state["segment"])):
             return "此录制已同步"
-        if tail is None or tail.key != key or tail.offset > size:
+        if tail is None or tail.source != key or tail.offset > size:
             if tail:
-                tail.stage.db.close()
-            tail = Tail(key)
+                tail.close()
+            scanner.tail = tail = FileTail(key)
         source.seek(tail.offset)
-        def completed():
+        try:
+            records = pcap_records(source, layout)
             while source.tell() < size:
                 try:
-                    record = next(pcap_records(source, layout))
+                    stamp, ip = next(records)
                 except (ValueError, StopIteration):
                     if live:
                         break
                     raise
+                tail.feed(stamp, ip)
                 tail.offset = source.tell()
-                yield record
-        try:
-            decode_records(completed(), tail.stage, tail.streams)
             with dest.db:
                 dest.db.execute("BEGIN IMMEDIATE")
-                segment = tail.publish(dest.db)
-                dest.db.execute("INSERT OR REPLACE INTO mobile_files VALUES(?,?)", (key,tail.offset))
+                latest = tail.publish(dest.db)
+                dest.db.execute("INSERT OR REPLACE INTO mobile_files VALUES(?,?)", (cursor_key,tail.offset))
         except Exception:
-            tail.stage.db.close()
-            tail = None
+            tail.close()
+            scanner.tail = None
             raise
-        if live and segment:
+        if live and latest:
+            _, segment, writer = latest
             with lock:
-                writer = next((w for _,w,_ in reversed(list(tail.streams.values())) if w.segment), None)
                 capture_state.update(segment=segment, hint=bool(writer and writer.needs_reconnect),
                     message=f"录制中 · 第 {writer.round} 回合" if writer and writer.round else "录制中 · 已收到开局资料")
-        return "对局已同步" if segment else "尚未识别到卫戍对局"
+        return "对局已同步" if latest else "尚未识别到卫戍对局"
 
 
 def open_replay(game):
