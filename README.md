@@ -1,0 +1,23 @@
+# 卫戍观察台
+
+《明日方舟》卫戍协议的本地观察、对局归档和运营回放工具。桌面观察页支持查看回合、操作、盟约、联防结果和领袖战统计，以及导出回放 JSON 和 PNG 海报。
+
+## 启动
+
+Windows 使用 Python 3.11 或以上版本。执行 `py -3 -m pip install Pillow` 后双击「启动观察窗.cmd」。启动监听时 Windows 会申请管理员权限以读取游戏的网络事件。用「打开回放文件」可以直接查看已有 JSON。Android 的权限、使用和构建步骤见 [Android 说明](android/README.md)。
+
+## 权限与数据
+
+Windows 从本机 Windows Packet Monitor 读取对应 TCP 连接。Android 由 PCAPdroid 获取本地 VPN 授权，观察台经系统目录授权读取录制文件。Windows 后台 HTTP 仅绑定回环接口，Android 通过应用内 WebView 展示。
+
+原始录制和本地对局库可能包含账号标识、玩家昵称、时间及阶段消息。常规 JSON 导出包含回放所需的玩家和对局数据。匿名导出用座位号和相对时间表示。海报可能带有玩家署名。对局保存在设备上，分享由用户发起。首次准备回放资源会从固定版本的上游仓库、发行包和其锁定的依赖源下载文件。
+
+## 源码与数据来源
+
+项目原创代码采用 GPL-3.0-only，见 [LICENSE](LICENSE)。干员、装备、敌人和赛季标识映射来自游戏数据。游戏名称、文本及美术属于各自权利人。源码仓库不包含个人录制、导出文件、APK、签名密钥或游戏美术包。
+
+- [Stronghold-Protocol](https://github.com/sganggs/Stronghold-Protocol) 提供开源回放界面组件及版本化数据。具体提交和资源摘要固定在 `operation_replay.py`、`replay_art.py`。
+- [ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData) 提供公开数据，ID 表内记录了来源提交。
+- [ArknightsGameResource](https://github.com/yuanyan3060/ArknightsGameResource) 提供可选角色和敌人图像参考。
+
+在 Windows 运行 `py -3 -X utf8 -m unittest discover -q` 可执行使用合成输入的测试。

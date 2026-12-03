@@ -1,0 +1,18 @@
+# 卫戍观察台 · Android
+
+支持 Android 10 及以上的 64 位设备（ARM64、x86_64）。在 MuMu Android 15 官服验证。采集使用[官方 PCAPdroid](https://github.com/emanuele-f/PCAPdroid/releases/tag/v2.0.5) 的本地 VPN，解析、存档、观察台、3D 运营回放和海报均在设备内运行。
+
+1. 安装 PCAPdroid 和 `build/ark-observer.apk`。打开观察台，选择已安装的官服或 B 服，点击「开始监控」，按系统提示授权。
+2. 首次点「连接录制目录」，选择 **Download/PCAPdroid** 并允许读取。若目录尚未创建，先开始一次录制。
+3. 点「打开明日方舟」进行对局。录制期间，PCAPdroid 在后台写文件。「对局记录与运营回放」会持续读取新增数据。切回游戏或关闭观察页面后，再次打开即可补齐期间的记录。
+4. 从对局记录打开运营回放，或用「打开回放文件」读取别人分享的 JSON。横屏回放可收起时间线，系统返回键可退回观察台。
+5. 在观察台中导出普通或匿名 JSON，也可以为符合条件的对局导出三类海报。在弹窗中选「保存到文件」或「分享」。匿名 JSON 使用座位号和相对时间。海报沿用桌面版的玩家署名。
+6. 在监控页点「停止监控」结束 VPN。原始 PCAP 保存在所选游戏的录制目录，可能包含账号标识。对局档案保存在应用私有 SQLite 中。删除档案后，同一原始文件再次扫描时会保留删除结果。
+
+目录读取授权可在监控页更换。原型录制的 `ark-日期-时间-序号.pcap` 也会自动识别。需要在电脑打开时，可直接传手机导出的 JSON。
+
+## 构建
+
+需要 JDK 17、Gradle 9.3.1、Android SDK Platform 36 和 Build Tools 36、Python 3.13（供 Chaquopy 使用），以及 `py -3` 或 `python3` 可用的 Python 3.11 或以上（打包素材）。在项目根目录运行 `./android/build.ps1 -Sdk <SDK目录> -Jdk <JDK目录> -Gradle <gradle.bat路径>`，生成本地调试签名 APK。
+
+构建时复用桌面已固定版本的上游组件与素材缓存，首次构建会补齐赛季地图、棋子、敌人等所需素材。运行时从 APK 安装到应用私有目录。Android WebView 从应用内读取页面和数据，没有对外监听的 HTTP 服务。录制通过 PCAPdroid 的[公开接口](https://github.com/emanuele-f/PCAPdroid/blob/v2.0.5/docs/app_api.md) 完成。

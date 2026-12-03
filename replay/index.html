@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卫戍协议 · 运营回放</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/screens/game.css">
+<link rel="stylesheet" href="/css/screens/game-shop.css">
+
+<link rel="stylesheet" href="/css/screens/game-panels.css">
+<link rel="stylesheet" href="/css/screens/briefing.css">
+<link rel="stylesheet" href="/replay.css">
+<main>
+  <section class="gm" aria-label="休整期回放">
+    <div id="board" class="gm__field" aria-label="休整期棋盘"></div>
+    <div class="gm__vignette"></div>
+    <div id="hud" class="gm__hud"></div>
+    <div id="inspection"></div>
+    <section id="selection-result" aria-label="轮选结果" hidden></section>
+    <button id="rail-toggle" type="button" aria-controls="replay-history" aria-expanded="true">收起时间线</button>
+  </section>
+  <aside class="history" id="replay-history">
+    <header><h1 id="history-title">操作时间线</h1><small id="stage"></small>
+      <select id="map-preview" aria-label="预览地图" hidden></select>
+      <select id="jump" aria-label="跳到回合检查点" hidden></select>
+      <button id="return-self" hidden>返回本人时间线</button>
+      <button id="peer-report" hidden>查看本轮作战记录</button>
+      <small id="snapshot-note"></small>
+      <small id="coverage-note" hidden></small>
+      <details id="extra-lineup"><summary>额外编队</summary><div id="extra-picks"></div></details>
+    </header>
+    <nav id="timeline" aria-label="按操作跳转"></nav>
+    <footer><div><input id="seek" type="range" min="0" value="0" aria-label="回放进度"><output id="count"></output></div>
+      <div><button id="prev">← 上一步</button><button id="play">播放</button><button id="next">下一步 →</button></div>
+    </footer>
+    <p id="unplaced"></p><p id="status" role="status">正在载入回放…</p>
+  </aside>
+</main>
+<dialog id="opening-info" aria-labelledby="opening-title">
+  <header><h2 id="opening-title">本局信息</h2><button id="opening-close" aria-label="关闭本局信息" autofocus>×</button></header>
+  <div id="opening-content"></div>
+</dialog>
+<dialog id="battle-report" aria-labelledby="report-title">
+  <header><h2 id="report-title"></h2><button id="report-close" aria-label="关闭作战记录" autofocus>关闭</button></header>
+  <div id="report-body">
+    <div id="report-players"></div>
+    <aside id="report-bonds" aria-label="盟约层数变化" hidden></aside>
+  </div>
+  <footer><button id="report-continue">继续播放 · 下一回合 →</button></footer>
+</dialog>
+<script type="importmap">{"imports":{"preact":"/vendor/preact.module.js"}}</script>
+<script type="module">
+  import('/viewer.js').catch(() => {
+    const retry = document.createElement('button');
+    retry.textContent = '重新载入';
+    retry.onclick = () => location.reload();
+    document.getElementById('status').replaceChildren('回放组件加载失败。', retry);
+  });
+</script>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卫戍协议 · 观察台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/observer.css"></head>
+<body>
+<header class="mast"><div class="shell mast-inner"><div class="brand"><i class="mark" aria-hidden="true"></i>卫戍协议<span class="slash">/</span><span>观察台</span></div>
+<div class="service"><span class="lamp"></span><span id="service" role="status">连接后台中</span><button id="capture" class="primary" disabled>启动监听</button></div></div></header>
+<main class="shell">
+<nav><div class="pick"><label for="games">对局记录</label>
+<div class="record-picker"><select id="games" aria-label="选择对局"><option>正在读取…</option></select><button id="import">打开回放文件</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<button id="follow" hidden>返回实时</button></div>
+<div class="actions"><button id="watch" disabled>运营回放</button><button id="poster" disabled>导出海报</button><button id="download" disabled>导出 JSON</button><details class="menu"><summary aria-label="更多操作">•••</summary><div><button id="rename-game" disabled>重命名</button><button id="delete-game" disabled>删除当前对局</button><button id="exit">退出后台</button></div></details></div></nav>
+<div class="notice" id="notice" role="status" hidden></div>
+<section class="summary"><div><div class="match-name" id="match-name">尚未选择对局</div><div class="round-line"><h1>第 <b id="round">—</b><select id="round-picker" aria-label="跳到回合开始的记录" title="跳到回合开始的记录" hidden></select> 回合</h1><span class="phase" id="phase">等待数据</span></div></div>
+<div class="metric"><span>本轮敌人</span><strong id="enemy-total">—</strong></div><div class="metric"><span>资金</span><strong id="money">—</strong></div></section>
+<div id="hint" class="notice" hidden>缺少开局资料，可在游戏内断线重连一次以同步当前状态。</div>
+<div class="workspace"><section class="panel feed"><div class="panel-head"><h2>操作记录</h2><button id="bottom" class="quiet">跳至最新 ↓</button></div><div id="log" aria-label="操作时间线"><p class="empty">等待读取对局记录</p></div></section>
+<aside><section class="panel"><div class="panel-head"><h2 id="enemy-title">本轮敌人明细</h2></div><div class="body" id="enemies"></div></section>
+<section class="panel"><div class="panel-head"><h2>盟约快照</h2><select id="player" aria-label="选择盟约快照玩家"></select></div><div class="body" id="bonds"></div></section></aside>
+<section class="panel" id="boss" hidden>
+  <div class="panel-head"><h2>战斗回顾</h2><select id="review-round" aria-label="领袖回合"></select></div>
+  <div class="review-columns">
+    <section><h3 class="subhead">玩家播报</h3><div id="notices" class="body"></div></section>
+    <section><h3 class="subhead" id="damage-title">本机伤害来源</h3><div id="damage" class="body"></div></section>
+  </div>
+</section></div>
+<details class="segments" id="segments"><summary><span>记录片段</span><small id="coverage">尚无记录</small></summary><div id="parts"></div></details>
+</main>
+<div id="enemy-detail" role="tooltip" hidden></div>
+<dialog id="rename-dialog" class="export-dialog" aria-labelledby="rename-title">
+  <form method="dialog">
+    <h2 id="rename-title">重命名对局</h2>
+    <label for="record-name">显示名称</label>
+    <input id="record-name" type="text" maxlength="80" autocomplete="off" aria-describedby="rename-hint" autofocus>
+    <p id="rename-hint">留空保存可恢复默认名称。</p>
+    <div><button id="cancel-rename" type="button">取消</button><button value="save" class="primary">保存</button></div>
+  </form>
+</dialog>
+<dialog id="poster-dialog" class="export-dialog" aria-labelledby="poster-title">
+  <form method="dialog">
+    <h2 id="poster-title">导出海报</h2>
+    <p id="poster-match"></p>
+    <label for="poster-type">海报类型</label>
+    <select id="poster-type"><option value="stats">全局统计</option><option value="route">全局运营路线</option><option value="boss">领袖战输出详报</option></select>
+    <p id="poster-hint" hidden></p>
+    <div><button value="cancel">取消</button><button id="save-poster" value="download" class="primary">下载 PNG</button></div>
+  </form>
+</dialog>
+<dialog id="export-dialog" class="export-dialog" aria-labelledby="export-title">
+  <form method="dialog">
+    <h2 id="export-title">导出对局 JSON</h2>
+    <p>匿名分享会将所有玩家昵称替换为座位号，时间从本局第一条采集记录起算。</p>
+    <div><button value="cancel">取消</button><button value="normal">普通导出</button><button value="anonymous" class="primary">匿名分享</button></div>
+  </form>
+</dialog>
+<script type="module" src="/observer.js"></script></body></html>

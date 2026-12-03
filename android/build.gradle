@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application' version '9.1.0'
+    id 'com.chaquo.python' version '17.2.0'
+}
+
+android {
+    namespace 'org.arkobserver.mobile'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.arkobserver.mobile'
+        minSdk 29
+        targetSdk 34
+        versionCode 2
+        versionName '0.2'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['src']
+        assets.srcDirs = ['build/mobile-assets']
+        res.srcDirs = ['res']
+    }
+}
+
+dependencies { implementation 'androidx.core:core:1.15.0' }
+
+chaquopy {
+    defaultConfig {
+        version = '3.13'
+        pip { install 'pillow==11.0.0' }
+    }
+    sourceSets.main.srcDir 'python'
+}
+
+def packageWorkspace = tasks.register('packageWorkspace', Exec) {
+    workingDir projectDir
+    if (System.getProperty('os.name').startsWith('Windows')) commandLine 'py','-3','-X','utf8','package_assets.py'
+    else commandLine 'python3','package_assets.py'
+}
+tasks.named('preBuild').configure { dependsOn packageWorkspace }

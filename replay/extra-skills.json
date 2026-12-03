@@ -1,0 +1,1354 @@
+{
+  "char_456_ash": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_ash_1",
+        "iconId": "skchr_ash_1",
+        "name": "支援射击",
+        "level": 4,
+        "desc": "攻击力+8%，攻击变为2连击\n持续时间无限",
+        "descRaw": "攻击力<@ba.vup>+8%</>，攻击变为<@ba.vup>2</>连击\n<@ba.rem>持续时间无限</>",
+        "skillType": "AUTO",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 52,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_ash_2",
+        "iconId": "skchr_ash_2",
+        "name": "突击战术",
+        "level": 4,
+        "desc": "立即触发第一天赋，攻击间隔大幅度缩短，且攻击被晕眩目标时攻击力提高至180%\n攻击装有31发子弹，打完后技能结束（期间可随时停止技能）",
+        "descRaw": "立即触发第一天赋，攻击间隔<@ba.vup>大幅度缩短</>，且攻击被<$ba.stun>晕眩</>目标时攻击力提高至<@ba.vup>180%</>\n<@ba.rem>攻击装有31发子弹，打完后技能结束（期间可随时停止技能）</>",
+        "skillType": "MANUAL",
+        "durationType": "AMMO",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 30,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_ash_3",
+        "iconId": "skchr_ash_3",
+        "name": "攻坚榴弹",
+        "level": 4,
+        "desc": "向前发射破墙弹，对沿途敌人造成230%的物理伤害并向后中等力度推动；爆炸对周围造成330%的物理伤害（从低地撞到高台直接爆炸且造成660%的物理伤害）；每次部署只能释放2次",
+        "descRaw": "向前发射破墙弹，对沿途敌人造成<@ba.vup>230%</>的物理伤害并向后<@ba.vup>中等力度</>推动；爆炸对周围造成<@ba.vup>330%</>的物理伤害（从低地撞到高台直接爆炸且造成<@ba.vup>660%</>的物理伤害）；<@ba.rem>每次部署只能释放2次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 25,
+        "initSp": 0,
+        "rangeGrid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_ash_1",
+        "iconId": "skchr_ash_1",
+        "name": "支援射击",
+        "level": 7,
+        "desc": "攻击力+11%，攻击变为2连击\n持续时间无限",
+        "descRaw": "攻击力<@ba.vup>+11%</>，攻击变为<@ba.vup>2</>连击\n<@ba.rem>持续时间无限</>",
+        "skillType": "AUTO",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 49,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_ash_2",
+        "iconId": "skchr_ash_2",
+        "name": "突击战术",
+        "level": 7,
+        "desc": "立即触发第一天赋，攻击间隔大幅度缩短，且攻击被晕眩目标时攻击力提高至210%\n攻击装有31发子弹，打完后技能结束（期间可随时停止技能）",
+        "descRaw": "立即触发第一天赋，攻击间隔<@ba.vup>大幅度缩短</>，且攻击被<$ba.stun>晕眩</>目标时攻击力提高至<@ba.vup>210%</>\n<@ba.rem>攻击装有31发子弹，打完后技能结束（期间可随时停止技能）</>",
+        "skillType": "MANUAL",
+        "durationType": "AMMO",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 29,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_ash_3",
+        "iconId": "skchr_ash_3",
+        "name": "攻坚榴弹",
+        "level": 7,
+        "desc": "向前发射破墙弹，对沿途敌人造成260%的物理伤害并向后较大力度推动；爆炸对周围造成360%的物理伤害（从低地撞到高台直接爆炸且造成720%的物理伤害）；每次部署只能释放2次",
+        "descRaw": "向前发射破墙弹，对沿途敌人造成<@ba.vup>260%</>的物理伤害并向后<@ba.vup>较大力度</>推动；爆炸对周围造成<@ba.vup>360%</>的物理伤害（从低地撞到高台直接爆炸且造成<@ba.vup>720%</>的物理伤害）；<@ba.rem>每次部署只能释放2次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 25,
+        "initSp": 0,
+        "rangeGrid": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ]
+      }
+    ]
+  },
+  "char_1048_orchd2": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_orchd2_1",
+        "iconId": "skchr_orchd2_1",
+        "name": "刚射",
+        "level": 4,
+        "desc": "发射4支攻击力100%的箭矢，若还有充能则额外消耗1层施展刚连射：发射5支攻击力140%的箭矢，每支箭矢有20%概率使目标晕眩2秒\n可充能2次，充能至最大层数时自动释放一次",
+        "descRaw": "发射4支攻击力<@ba.vup>100%</>的箭矢，若还有充能则额外消耗1层施展<@ba.vup>刚连射</>：发射5支攻击力<@ba.vup>140%</>的箭矢，每支箭矢有<@ba.vup>20%</>概率使目标<$ba.stun>晕眩</><@ba.vup>2</>秒\n<@ba.rem>可充能2次，充能至最大层数时自动释放一次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 7,
+        "initSp": 7,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_orchd2_2",
+        "iconId": "skchr_orchd2_2",
+        "name": "飞翔瞪射",
+        "level": 4,
+        "desc": "立刻起飞并对前方范围的所有目标射击3次，分别射出3、4、5支攻击力提升至135%的箭矢；之后降落并对前方小范围内的所有敌人造成攻击力255%的物理伤害\n可充能2次，部署后立即释放一次",
+        "descRaw": "立刻<$ba.liftoff>起飞</>并对前方范围的所有目标射击3次，分别射出3、4、5支攻击力提升至<@ba.vup>135%</>的箭矢；之后降落并对前方小范围内的所有敌人造成攻击力<@ba.vup>255%</>的物理伤害\n<@ba.rem>可充能2次，部署后立即释放一次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 4.2,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 20,
+        "initSp": 11,
+        "rangeGrid": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -1,
+            4
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_orchd2_3",
+        "iconId": "skchr_orchd2_3",
+        "name": "龙之箭",
+        "level": 4,
+        "desc": "蓄力3秒后射出直线飞行的贯穿箭矢，箭矢以中等力度推动每个经过的敌人，每飞行一段距离都会对周围所有敌人造成攻击力240%的物理伤害和攻击力30%的法术伤害，箭矢射程无限\n可充能1次",
+        "descRaw": "蓄力<@ba.vup>3</>秒后射出直线飞行的贯穿箭矢，箭矢以<@ba.vup>中等力度</>推动每个经过的敌人，每飞行一段距离都会对周围所有敌人造成攻击力<@ba.vup>240%</>的物理伤害和攻击力<@ba.vup>30%</>的法术伤害，箭矢射程无限\n<@ba.rem>可充能1次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 27,
+        "initSp": 18,
+        "rangeGrid": null
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_orchd2_1",
+        "iconId": "skchr_orchd2_1",
+        "name": "刚射",
+        "level": 7,
+        "desc": "发射4支攻击力120%的箭矢，若还有充能则额外消耗1层施展刚连射：发射5支攻击力160%的箭矢，每支箭矢有20%概率使目标晕眩2秒\n可充能3次，充能至最大层数时自动释放一次",
+        "descRaw": "发射4支攻击力<@ba.vup>120%</>的箭矢，若还有充能则额外消耗1层施展<@ba.vup>刚连射</>：发射5支攻击力<@ba.vup>160%</>的箭矢，每支箭矢有<@ba.vup>20%</>概率使目标<$ba.stun>晕眩</><@ba.vup>2</>秒\n<@ba.rem>可充能3次，充能至最大层数时自动释放一次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 5,
+        "initSp": 10,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_orchd2_2",
+        "iconId": "skchr_orchd2_2",
+        "name": "飞翔瞪射",
+        "level": 7,
+        "desc": "立刻起飞并对前方范围的所有目标射击3次，分别射出3、4、5支攻击力提升至150%的箭矢；之后降落并对前方小范围内的所有敌人造成攻击力270%的物理伤害\n可充能3次，部署后立即释放一次",
+        "descRaw": "立刻<$ba.liftoff>起飞</>并对前方范围的所有目标射击3次，分别射出3、4、5支攻击力提升至<@ba.vup>150%</>的箭矢；之后降落并对前方小范围内的所有敌人造成攻击力<@ba.vup>270%</>的物理伤害\n<@ba.rem>可充能3次，部署后立即释放一次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 4.2,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 20,
+        "initSp": 14,
+        "rangeGrid": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -1,
+            4
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_orchd2_3",
+        "iconId": "skchr_orchd2_3",
+        "name": "龙之箭",
+        "level": 7,
+        "desc": "蓄力3秒后射出直线飞行的贯穿箭矢，箭矢以中等力度推动每个经过的敌人，每飞行一段距离都会对周围所有敌人造成攻击力300%的物理伤害和攻击力40%的法术伤害，箭矢射程无限\n可充能2次",
+        "descRaw": "蓄力<@ba.vup>3</>秒后射出直线飞行的贯穿箭矢，箭矢以<@ba.vup>中等力度</>推动每个经过的敌人，每飞行一段距离都会对周围所有敌人造成攻击力<@ba.vup>300%</>的物理伤害和攻击力<@ba.vup>40%</>的法术伤害，箭矢射程无限\n<@ba.rem>可充能2次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 25,
+        "initSp": 20,
+        "rangeGrid": null
+      }
+    ]
+  },
+  "char_4141_marcil": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_marcil_1",
+        "iconId": "skchr_marcil_1",
+        "name": "才女的实力",
+        "level": 4,
+        "desc": "短暂吟唱后开启技能，每次攻击消耗2点魔力，攻击力+55%，在找不到攻击目标时改为治疗友方干员\n技能可随时主动关闭",
+        "descRaw": "短暂<$ba.chant>吟唱</>后开启技能，每次攻击消耗<@ba.vdown>2</>点<$ba.magicpoint>魔力</>，攻击力<@ba.vup>+55%</>，在找不到攻击目标时改为治疗友方干员\n<@ba.rem>技能可随时主动关闭</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 80,
+        "initSp": 25,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_marcil_2",
+        "iconId": "skchr_marcil_2",
+        "name": "召唤使魔",
+        "level": 4,
+        "desc": "吟唱11秒后，消耗35点魔力制作并使用使魔攻击，攻击力+55%，攻击使所有命中目标停顿0.5秒\n第二次使用时使魔升级，攻击距离+1，攻击速度+35，攻击晕眩主目标0.5秒\n技能持续时间无限，第一次使用可随时停止",
+        "descRaw": "<$ba.chant>吟唱</><@ba.vdown>11</>秒后，消耗<@ba.vdown>35</>点<$ba.magicpoint>魔力</>制作并使用使魔攻击，攻击力<@ba.vup>+55%</>，攻击使所有命中目标<$ba.sluggish>停顿</><@ba.vup>0.5</>秒\n第二次使用时使魔升级，攻击距离<@ba.vup>+1</>，攻击速度<@ba.vup>+35</>，攻击<$ba.stun>晕眩</>主目标<@ba.vup>0.5</>秒\n<@ba.rem>技能持续时间无限，第一次使用可随时停止</>",
+        "skillType": "AUTO",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 80,
+        "initSp": 10,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_marcil_3",
+        "iconId": "skchr_marcil_3",
+        "name": "爆破魔法",
+        "level": 4,
+        "desc": "吟唱5秒后，消耗8点魔力，在正前方位置造成爆炸，对周围敌人造成310%攻击力的法术伤害，炸到的高台会崩开碎片晕眩其周围敌人3秒\n可追加吟唱10秒，完成后消耗剩余所有魔力，每额外消耗8点魔力，追加1次爆炸\n追加吟唱可随时停止",
+        "descRaw": "<$ba.chant>吟唱</><@ba.vdown>5</>秒后，消耗<@ba.vdown>8</>点<$ba.magicpoint>魔力</>，在正前方位置造成爆炸，对周围敌人造成<@ba.vup>310%</>攻击力的法术伤害，炸到的高台会崩开碎片<$ba.stun>晕眩</>其周围敌人<@ba.vup>3</>秒\n可追加<$ba.chant>吟唱</><@ba.vdown>10</>秒，完成后消耗剩余<@ba.vdown>所有</><$ba.magicpoint>魔力</>，每额外消耗<@ba.vdown>8</>点<$ba.magicpoint>魔力</>，追加1次爆炸\n<@ba.rem>追加吟唱可随时停止</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 80,
+        "initSp": 40,
+        "rangeGrid": null
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_marcil_1",
+        "iconId": "skchr_marcil_1",
+        "name": "才女的实力",
+        "level": 7,
+        "desc": "短暂吟唱后开启技能，每次攻击消耗2点魔力，攻击力+85%，在找不到攻击目标时改为治疗友方干员\n技能可随时主动关闭",
+        "descRaw": "短暂<$ba.chant>吟唱</>后开启技能，每次攻击消耗<@ba.vdown>2</>点<$ba.magicpoint>魔力</>，攻击力<@ba.vup>+85%</>，在找不到攻击目标时改为治疗友方干员\n<@ba.rem>技能可随时主动关闭</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 80,
+        "initSp": 25,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_marcil_2",
+        "iconId": "skchr_marcil_2",
+        "name": "召唤使魔",
+        "level": 7,
+        "desc": "吟唱11秒后，消耗35点魔力制作并使用使魔攻击，攻击力+70%，攻击使所有命中目标停顿0.5秒\n第二次使用时使魔升级，攻击距离+1，攻击速度+45，攻击晕眩主目标0.5秒\n技能持续时间无限，第一次使用可随时停止",
+        "descRaw": "<$ba.chant>吟唱</><@ba.vdown>11</>秒后，消耗<@ba.vdown>35</>点<$ba.magicpoint>魔力</>制作并使用使魔攻击，攻击力<@ba.vup>+70%</>，攻击使所有命中目标<$ba.sluggish>停顿</><@ba.vup>0.5</>秒\n第二次使用时使魔升级，攻击距离<@ba.vup>+1</>，攻击速度<@ba.vup>+45</>，攻击<$ba.stun>晕眩</>主目标<@ba.vup>0.5</>秒\n<@ba.rem>技能持续时间无限，第一次使用可随时停止</>",
+        "skillType": "AUTO",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 80,
+        "initSp": 10,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_marcil_3",
+        "iconId": "skchr_marcil_3",
+        "name": "爆破魔法",
+        "level": 7,
+        "desc": "吟唱5秒后，消耗8点魔力，在正前方位置造成爆炸，对周围敌人造成340%攻击力的法术伤害，炸到的高台会崩开碎片晕眩其周围敌人3秒\n可追加吟唱10秒，完成后消耗剩余所有魔力，每额外消耗8点魔力，追加1次爆炸\n追加吟唱可随时停止",
+        "descRaw": "<$ba.chant>吟唱</><@ba.vdown>5</>秒后，消耗<@ba.vdown>8</>点<$ba.magicpoint>魔力</>，在正前方位置造成爆炸，对周围敌人造成<@ba.vup>340%</>攻击力的法术伤害，炸到的高台会崩开碎片<$ba.stun>晕眩</>其周围敌人<@ba.vup>3</>秒\n可追加<$ba.chant>吟唱</><@ba.vdown>10</>秒，完成后消耗剩余<@ba.vdown>所有</><$ba.magicpoint>魔力</>，每额外消耗<@ba.vdown>8</>点<$ba.magicpoint>魔力</>，追加1次爆炸\n<@ba.rem>追加吟唱可随时停止</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 80,
+        "initSp": 40,
+        "rangeGrid": null
+      }
+    ]
+  },
+  "char_1029_yato2": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_yato2_1",
+        "iconId": "skchr_yato2_1",
+        "name": "鬼人化",
+        "level": 4,
+        "desc": "攻击速度+45，攻击变为二连击，且技能期间对同一目标的第三次攻击变为六连击",
+        "descRaw": "攻击速度<@ba.vup>+45</>，攻击变为<@ba.vup>二连击</>，且技能期间对同一目标的第三次攻击变为<@ba.vup>六连击</>",
+        "skillType": "PASSIVE",
+        "durationType": "NONE",
+        "duration": 20,
+        "spType": "ON_DEPLOY",
+        "spCost": 0,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_yato2_2",
+        "iconId": "skchr_yato2_2",
+        "name": "乱舞",
+        "level": 4,
+        "desc": "第一天赋效果提升至1.8倍，攻击力提升至116%并对前方一格的所有敌人发动16次斩击，期间更容易受到敌人的攻击",
+        "descRaw": "第一天赋效果提升至<@ba.vup>1.8</>倍，攻击力提升至<@ba.vup>116%</>并对前方一格的所有敌人发动16次斩击，<@ba.vdown>期间更容易受到敌人的攻击</>",
+        "skillType": "PASSIVE",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "ON_DEPLOY",
+        "spCost": 0,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_yato2_3",
+        "iconId": "skchr_yato2_3",
+        "name": "空中回旋乱舞",
+        "level": 4,
+        "desc": "向前突进2格，每突进一段距离都会对周围所有敌人发动攻击力230%的斩击；期间每攻击到一个敌人都会使突进距离延长（最多延长至5格，可以攻击空中单位）",
+        "descRaw": "向前突进2格，每突进一段距离都会对周围所有敌人发动攻击力<@ba.vup>230%</>的斩击；期间每攻击到一个敌人都会使突进距离<@ba.vup>延长</>（最多延长至5格，<@ba.vup>可以攻击空中单位</>）",
+        "skillType": "PASSIVE",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "ON_DEPLOY",
+        "spCost": 0,
+        "initSp": 0,
+        "rangeGrid": null
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_yato2_1",
+        "iconId": "skchr_yato2_1",
+        "name": "鬼人化",
+        "level": 7,
+        "desc": "攻击速度+70，攻击变为二连击，且技能期间对同一目标的第三次攻击变为六连击",
+        "descRaw": "攻击速度<@ba.vup>+70</>，攻击变为<@ba.vup>二连击</>，且技能期间对同一目标的第三次攻击变为<@ba.vup>六连击</>",
+        "skillType": "PASSIVE",
+        "durationType": "NONE",
+        "duration": 20,
+        "spType": "ON_DEPLOY",
+        "spCost": 0,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_yato2_2",
+        "iconId": "skchr_yato2_2",
+        "name": "乱舞",
+        "level": 7,
+        "desc": "第一天赋效果提升至2.1倍，攻击力提升至130%并对前方一格的所有敌人发动16次斩击，期间更容易受到敌人的攻击",
+        "descRaw": "第一天赋效果提升至<@ba.vup>2.1</>倍，攻击力提升至<@ba.vup>130%</>并对前方一格的所有敌人发动16次斩击，<@ba.vdown>期间更容易受到敌人的攻击</>",
+        "skillType": "PASSIVE",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "ON_DEPLOY",
+        "spCost": 0,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_yato2_3",
+        "iconId": "skchr_yato2_3",
+        "name": "空中回旋乱舞",
+        "level": 7,
+        "desc": "向前突进2格，每突进一段距离都会对周围所有敌人发动攻击力260%的斩击；期间每攻击到一个敌人都会使突进距离延长（最多延长至5格，可以攻击空中单位）",
+        "descRaw": "向前突进2格，每突进一段距离都会对周围所有敌人发动攻击力<@ba.vup>260%</>的斩击；期间每攻击到一个敌人都会使突进距离<@ba.vup>延长</>（最多延长至5格，<@ba.vup>可以攻击空中单位</>）",
+        "skillType": "PASSIVE",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "ON_DEPLOY",
+        "spCost": 0,
+        "initSp": 0,
+        "rangeGrid": null
+      }
+    ]
+  },
+  "char_4217_makoto": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_makoto_1",
+        "iconId": "skchr_makoto_1",
+        "name": "俄耳甫斯的竖琴",
+        "level": 4,
+        "desc": "被动：<替身>状态召唤俄耳甫斯，攻击对敌人造成攻击力150%的法术伤害，范围内有生命值低于50%的友方干员时，改为对其治疗相当于结城理攻击力40%的生命值\n主动：立即切换为<替身>状态作战",
+        "descRaw": "被动：<替身>状态召唤<@ba.vup>俄耳甫斯</>，攻击对敌人造成攻击力<@ba.vup>150%</>的法术伤害，范围内有生命值低于<@ba.vup>50%</>的友方干员时，改为对其治疗相当于结城理攻击力<@ba.vup>40%</>的生命值\n主动：立即切换为<替身>状态作战",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 0,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 14,
+        "initSp": 0,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_makoto_2",
+        "iconId": "skchr_makoto_2",
+        "name": "塔纳托斯的囚锁",
+        "level": 4,
+        "desc": "被动：<替身>状态召唤塔纳托斯，攻击对至多3名敌人造成攻击力160%的法术伤害并有35%概率恐惧敌人1.5秒，范围内恐惧中的敌人若生命值低于结城理攻击力的230%则立刻倒下\n主动：立即切换为<替身>状态作战",
+        "descRaw": "被动：<替身>状态召唤<@ba.vup>塔纳托斯</>，攻击对至多<@ba.vup>3</>名敌人造成攻击力<@ba.vup>160%</>的法术伤害并有<@ba.vup>35%</>概率<$ba.fear>恐惧</>敌人<@ba.vup>1.5</>秒，范围内<$ba.fear>恐惧</>中的敌人若生命值低于结城理攻击力的<@ba.vup>230%</>则立刻倒下\n主动：立即切换为<替身>状态作战",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 0,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 18,
+        "initSp": 3,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_makoto_3",
+        "iconId": "skchr_makoto_3",
+        "name": "开辟明日的剑刃",
+        "level": 4,
+        "desc": "被动：<替身>状态初始召唤塔纳托斯，攻击速度+30，攻击对至多3名敌人造成攻击力170%的弱点伤害，塔纳托斯在场时，开启技能或受到致命伤时改为召唤俄耳甫斯，阻挡数+2，使范围内友方干员获得30%的物理与法术闪避并每秒治疗范围内最多3名友方干员相当于结城理攻击力25%的生命值，直到<替身>状态结束\n主动：立即切换为<替身>状态作战",
+        "descRaw": "被动：<替身>状态初始召唤<@ba.vup>塔纳托斯</>，攻击速度<@ba.vup>+30</>，攻击对至多<@ba.vup>3</>名敌人造成攻击力<@ba.vup>170%</>的<$ba.weaknessatk>弱点伤害</>，<@ba.vup>塔纳托斯</>在场时，开启技能或受到致命伤时改为召唤<@ba.vup>俄耳甫斯</>，阻挡数<@ba.vup>+2</>，使范围内友方干员获得<@ba.vup>30%</>的物理与法术闪避并每秒治疗范围内最多<@ba.vup>3</>名友方干员相当于结城理攻击力<@ba.vup>25%</>的生命值，直到<替身>状态结束\n主动：立即切换为<替身>状态作战",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 0,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 20,
+        "initSp": 5,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_makoto_1",
+        "iconId": "skchr_makoto_1",
+        "name": "俄耳甫斯的竖琴",
+        "level": 7,
+        "desc": "被动：<替身>状态召唤俄耳甫斯，攻击对敌人造成攻击力210%的法术伤害，范围内有生命值低于50%的友方干员时，改为对其治疗相当于结城理攻击力50%的生命值\n主动：立即切换为<替身>状态作战",
+        "descRaw": "被动：<替身>状态召唤<@ba.vup>俄耳甫斯</>，攻击对敌人造成攻击力<@ba.vup>210%</>的法术伤害，范围内有生命值低于<@ba.vup>50%</>的友方干员时，改为对其治疗相当于结城理攻击力<@ba.vup>50%</>的生命值\n主动：立即切换为<替身>状态作战",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 0,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 8,
+        "initSp": 4,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_makoto_2",
+        "iconId": "skchr_makoto_2",
+        "name": "塔纳托斯的囚锁",
+        "level": 7,
+        "desc": "被动：<替身>状态召唤塔纳托斯，攻击对至多4名敌人造成攻击力220%的法术伤害并有35%概率恐惧敌人1.5秒，范围内恐惧中的敌人若生命值低于结城理攻击力的250%则立刻倒下\n主动：立即切换为<替身>状态作战",
+        "descRaw": "被动：<替身>状态召唤<@ba.vup>塔纳托斯</>，攻击对至多<@ba.vup>4</>名敌人造成攻击力<@ba.vup>220%</>的法术伤害并有<@ba.vup>35%</>概率<$ba.fear>恐惧</>敌人<@ba.vup>1.5</>秒，范围内<$ba.fear>恐惧</>中的敌人若生命值低于结城理攻击力的<@ba.vup>250%</>则立刻倒下\n主动：立即切换为<替身>状态作战",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 0,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 12,
+        "initSp": 6,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_makoto_3",
+        "iconId": "skchr_makoto_3",
+        "name": "开辟明日的剑刃",
+        "level": 7,
+        "desc": "被动：<替身>状态初始召唤塔纳托斯，攻击速度+45，攻击对至多4名敌人造成攻击力200%的弱点伤害，塔纳托斯在场时，开启技能或受到致命伤时改为召唤俄耳甫斯，阻挡数+2，使范围内友方干员获得35%的物理与法术闪避并每秒治疗范围内最多4名友方干员相当于结城理攻击力30%的生命值，直到<替身>状态结束\n主动：立即切换为<替身>状态作战",
+        "descRaw": "被动：<替身>状态初始召唤<@ba.vup>塔纳托斯</>，攻击速度<@ba.vup>+45</>，攻击对至多<@ba.vup>4</>名敌人造成攻击力<@ba.vup>200%</>的<$ba.weaknessatk>弱点伤害</>，<@ba.vup>塔纳托斯</>在场时，开启技能或受到致命伤时改为召唤<@ba.vup>俄耳甫斯</>，阻挡数<@ba.vup>+2</>，使范围内友方干员获得<@ba.vup>35%</>的物理与法术闪避并每秒治疗范围内最多<@ba.vup>4</>名友方干员相当于结城理攻击力<@ba.vup>30%</>的生命值，直到<替身>状态结束\n主动：立即切换为<替身>状态作战",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 0,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 15,
+        "initSp": 7,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            1,
+            -1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            -2
+          ],
+          [
+            0,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -2,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "char_4123_ela": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_ela_1",
+        "iconId": "skchr_ela_1",
+        "name": "眩目阻滞",
+        "level": 4,
+        "desc": "被动效果：陷阱触发时使周围所有目标停顿且物理与法术命中率-20%，持续8秒\n主动效果：立即获得一个陷阱",
+        "descRaw": "被动效果：陷阱触发时使周围所有目标<$ba.sluggish>停顿</>且物理与法术命中率<@ba.vup>-20%</>，持续<@ba.vup>8</>秒\n主动效果：立即获得一个陷阱",
+        "skillType": "AUTO",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 24,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_ela_2",
+        "iconId": "skchr_ela_2",
+        "name": "震荡坚守",
+        "level": 4,
+        "desc": "被动效果：陷阱触发时使周围所有目标晕眩，持续4秒\n主动效果：架设机动护盾使自身防御力+200%，攻击范围缩小，攻击对目标周围造成溅射物理伤害且无视其350的防御力\n技能结束时获得一个陷阱",
+        "descRaw": "被动效果：陷阱触发时使周围所有目标<$ba.stun>晕眩</>，持续<@ba.vup>4</>秒\n主动效果：架设机动护盾使自身防御力<@ba.vup>+200%</>，攻击范围<@ba.vdown>缩小</>，攻击对目标周围造成溅射物理伤害且无视其<@ba.vup>350</>的防御力\n<@ba.rem>技能结束时获得一个陷阱</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 20,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 22,
+        "initSp": 4,
+        "rangeGrid": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_ela_3",
+        "iconId": "skchr_ela_3",
+        "name": "“博萨克风暴”",
+        "level": 4,
+        "desc": "被动效果：陷阱触发时使周围所有目标停顿并获得20%的脆弱效果，持续6秒\n主动效果：攻击间隔缩短，攻击力+45%，优先攻击受到雷鸣地雷效果影响的敌人\n攻击装有40发子弹，打完后技能结束（期间可随时停止技能），技能结束时获得两个陷阱",
+        "descRaw": "被动效果：陷阱触发时使周围所有目标<$ba.sluggish>停顿</>并获得<@ba.vup>20%</>的<$ba.fragile>脆弱</>效果，持续<@ba.vup>6</>秒\n主动效果：攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+45%</>，优先攻击受到雷鸣地雷效果影响的敌人\n<@ba.rem>攻击装有40发子弹，打完后技能结束（期间可随时停止技能），技能结束时获得两个陷阱</>",
+        "skillType": "MANUAL",
+        "durationType": "AMMO",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 44,
+        "initSp": 13,
+        "rangeGrid": null
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_ela_1",
+        "iconId": "skchr_ela_1",
+        "name": "眩目阻滞",
+        "level": 7,
+        "desc": "被动效果：陷阱触发时使周围所有目标停顿且物理与法术命中率-30%，持续9秒\n主动效果：立即获得一个陷阱",
+        "descRaw": "被动效果：陷阱触发时使周围所有目标<$ba.sluggish>停顿</>且物理与法术命中率<@ba.vup>-30%</>，持续<@ba.vup>9</>秒\n主动效果：立即获得一个陷阱",
+        "skillType": "AUTO",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 21,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_ela_2",
+        "iconId": "skchr_ela_2",
+        "name": "震荡坚守",
+        "level": 7,
+        "desc": "被动效果：陷阱触发时使周围所有目标晕眩，持续4秒\n主动效果：架设机动护盾使自身防御力+250%，攻击范围缩小，攻击对目标周围造成溅射物理伤害且无视其500的防御力\n技能结束时获得一个陷阱",
+        "descRaw": "被动效果：陷阱触发时使周围所有目标<$ba.stun>晕眩</>，持续<@ba.vup>4</>秒\n主动效果：架设机动护盾使自身防御力<@ba.vup>+250%</>，攻击范围<@ba.vdown>缩小</>，攻击对目标周围造成溅射物理伤害且无视其<@ba.vup>500</>的防御力\n<@ba.rem>技能结束时获得一个陷阱</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 20,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 19,
+        "initSp": 8,
+        "rangeGrid": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ]
+        ]
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_ela_3",
+        "iconId": "skchr_ela_3",
+        "name": "“博萨克风暴”",
+        "level": 7,
+        "desc": "被动效果：陷阱触发时使周围所有目标停顿并获得25%的脆弱效果，持续6秒\n主动效果：攻击间隔缩短，攻击力+60%，优先攻击受到雷鸣地雷效果影响的敌人\n攻击装有40发子弹，打完后技能结束（期间可随时停止技能），技能结束时获得两个陷阱",
+        "descRaw": "被动效果：陷阱触发时使周围所有目标<$ba.sluggish>停顿</>并获得<@ba.vup>25%</>的<$ba.fragile>脆弱</>效果，持续<@ba.vup>6</>秒\n主动效果：攻击间隔<@ba.vup>缩短</>，攻击力<@ba.vup>+60%</>，优先攻击受到雷鸣地雷效果影响的敌人\n<@ba.rem>攻击装有40发子弹，打完后技能结束（期间可随时停止技能），技能结束时获得两个陷阱</>",
+        "skillType": "MANUAL",
+        "durationType": "AMMO",
+        "duration": -1,
+        "spType": "INCREASE_WITH_TIME",
+        "spCost": 40,
+        "initSp": 16,
+        "rangeGrid": null
+      }
+    ]
+  },
+  "char_4182_oblvns": {
+    "4": [
+      {
+        "index": 0,
+        "skillId": "skchr_oblvns_1",
+        "iconId": "skchr_oblvns_1",
+        "name": "新月的苏醒",
+        "level": 4,
+        "desc": "演奏出8个音符。每个音符造成的法术伤害依次从攻击力的65%逐渐降低至4%。\n可充能2次，充能至最大层数时自动释放一次",
+        "descRaw": "演奏出<@ba.vup>8</>个音符。每个音符造成的法术伤害依次从攻击力的<@ba.vup>65%</>逐渐降低至<@ba.vup>4%</>。\n<@ba.rem>可充能2次，充能至最大层数时自动释放一次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 4,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_oblvns_2",
+        "iconId": "skchr_oblvns_2",
+        "name": "满月的舞会",
+        "level": 4,
+        "desc": "可以切换钢琴（初始）或风琴音色演奏：\n钢琴：攻击力+60%，音符飞行速度加快，命中目标后穿过敌人造成物理伤害\n风琴：攻击速度+80，音符造成法术伤害且飞行速度减缓 \nFever期间变为当前音色的二连击",
+        "descRaw": "<@ba.rem>可以切换<@ba.vup>钢琴（初始）</>或<@ba.vup>风琴</>音色演奏：</>\n<@ba.vup>钢琴</>：攻击力<@ba.vup>+60%</>，音符飞行速度加快，命中目标后穿过敌人造成<@ba.vup>物理伤害</>\n<@ba.vup>风琴</>：攻击速度<@ba.vup>+80</>，音符造成<@ba.vup>法术伤害</>且飞行速度减缓 \n<@ba.rem><$ba.fever>Fever</>期间变为当前音色的二连击</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 5,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_oblvns_3",
+        "iconId": "skchr_oblvns_3",
+        "name": "残月的余响",
+        "level": 4,
+        "desc": "攻击范围扩大，攻击同时使用钢琴和风琴音色演奏，各自演奏2个造成相当于攻击力155%物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\nFever期间Ave Mujica成员受到致命伤害时不撤退，Fever结束后退场",
+        "descRaw": "攻击范围扩大，攻击同时使用<@ba.vup>钢琴</>和<@ba.vup>风琴</>音色演奏，各自演奏<@ba.vup>2</>个造成相当于攻击力<@ba.vup>155%</>物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\n<@ba.rem><$ba.fever>Fever</>期间<$ba.mujica>Ave Mujica</>成员受到致命伤害时不撤退，<$ba.fever>Fever</>结束后退场</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 25,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 47,
+        "initSp": 28,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            1
+          ]
+        ]
+      }
+    ],
+    "7": [
+      {
+        "index": 0,
+        "skillId": "skchr_oblvns_1",
+        "iconId": "skchr_oblvns_1",
+        "name": "新月的苏醒",
+        "level": 7,
+        "desc": "演奏出8个音符。每个音符造成的法术伤害依次从攻击力的80%逐渐降低至4%。\n可充能2次，充能至最大层数时自动释放一次",
+        "descRaw": "演奏出<@ba.vup>8</>个音符。每个音符造成的法术伤害依次从攻击力的<@ba.vup>80%</>逐渐降低至<@ba.vup>4%</>。\n<@ba.rem>可充能2次，充能至最大层数时自动释放一次</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 4,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 1,
+        "skillId": "skchr_oblvns_2",
+        "iconId": "skchr_oblvns_2",
+        "name": "满月的舞会",
+        "level": 7,
+        "desc": "可以切换钢琴（初始）或风琴音色演奏：\n钢琴：攻击力+75%，音符飞行速度加快，命中目标后穿过敌人造成物理伤害\n风琴：攻击速度+110，音符造成法术伤害且飞行速度减缓 \nFever期间变为当前音色的二连击",
+        "descRaw": "<@ba.rem>可以切换<@ba.vup>钢琴（初始）</>或<@ba.vup>风琴</>音色演奏：</>\n<@ba.vup>钢琴</>：攻击力<@ba.vup>+75%</>，音符飞行速度加快，命中目标后穿过敌人造成<@ba.vup>物理伤害</>\n<@ba.vup>风琴</>：攻击速度<@ba.vup>+110</>，音符造成<@ba.vup>法术伤害</>且飞行速度减缓 \n<@ba.rem><$ba.fever>Fever</>期间变为当前音色的二连击</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": -1,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 5,
+        "initSp": 0,
+        "rangeGrid": null
+      },
+      {
+        "index": 2,
+        "skillId": "skchr_oblvns_3",
+        "iconId": "skchr_oblvns_3",
+        "name": "残月的余响",
+        "level": 7,
+        "desc": "攻击范围扩大，攻击同时使用钢琴和风琴音色演奏，各自演奏2个造成相当于攻击力180%物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\nFever期间Ave Mujica成员受到致命伤害时不撤退，Fever结束后退场",
+        "descRaw": "攻击范围扩大，攻击同时使用<@ba.vup>钢琴</>和<@ba.vup>风琴</>音色演奏，各自演奏<@ba.vup>2</>个造成相当于攻击力<@ba.vup>180%</>物理和法术伤害的音符，且分别追踪法术抗性和防御力最高的敌人。\n<@ba.rem><$ba.fever>Fever</>期间<$ba.mujica>Ave Mujica</>成员受到致命伤害时不撤退，<$ba.fever>Fever</>结束后退场</>",
+        "skillType": "MANUAL",
+        "durationType": "NONE",
+        "duration": 25,
+        "spType": "INCREASE_WHEN_ATTACK",
+        "spCost": 46,
+        "initSp": 30,
+        "rangeGrid": [
+          [
+            2,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            -1,
+            2
+          ],
+          [
+            -1,
+            3
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -2,
+            1
+          ]
+        ]
+      }
+    ]
+  }
+}

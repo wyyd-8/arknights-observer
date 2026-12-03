@@ -1,0 +1,47 @@
+{
+  "version": "act3autochess-v3_1",
+  "timeBasis": "relative",
+  "stage": "act3autochess_m01",
+  "round": 1,
+  "opening": null,
+  "seat": 1,
+  "players": [
+    {
+      "seat": 1,
+      "lp": 20,
+      "name": "1 号位",
+      "bandId": null
+    }
+  ],
+  "checkpoints": [],
+  "deadlines": {},
+  "frames": [
+    {
+      "time": "+00:00:00",
+      "timestamp": 0,
+      "round": 1,
+      "hp": {
+        "1": 20
+      },
+      "actions": [
+        "休整开始"
+      ],
+      "state": {
+        "round": 1,
+        "level": 1,
+        "money": 4,
+        "upgradePrice": 5,
+        "refreshPrice": 1,
+        "pieces": [],
+        "slots": [
+          {
+            "type": 196,
+            "price": 2
+          }
+        ],
+        "bonds": {},
+        "enemies": []
+      }
+    }
+  ]
+}
