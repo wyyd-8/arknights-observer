@@ -4,7 +4,7 @@
 
 ## 启动
 
-Windows 使用 Python 3.11 或以上版本。执行 `py -3 -m pip install Pillow` 后双击「启动观察窗.cmd」。启动监听时 Windows 会申请管理员权限以读取游戏的网络事件。用「打开回放文件」可以直接查看已有 JSON。Android 的权限、使用和构建步骤见 [Android 说明](android/README.md)。
+Windows x64 用户解压便携包后双击 `Start.cmd` 即可。源码运行需要 Python 3.11 或以上版本，执行 `py -3 -m pip install Pillow` 后双击「启动观察窗.cmd」。启动监听时 Windows 会申请管理员权限以读取游戏的网络事件。用「打开回放文件」可以直接查看已有 JSON。Android 的权限、使用和构建步骤见 [Android 说明](android/README.md)。
 
 ## 权限与数据
 
@@ -26,12 +26,14 @@ Windows 从本机 Windows Packet Monitor 读取对应 TCP 连接。Android 由 P
 
 观察台启动后会在后台向 GitHub 查询本仓库的最新正式 Release。检查仅发送版本查询请求，离线时仍可使用本地对局。Windows 可在省略号菜单中点「检查更新」，Android 的入口在监控页。
 
-- **Windows 便携版**　解压发行包，安装上述 Python 和 Pillow，双击 `Start.cmd`。发现新版后可查看发行说明、下载更新，并在停止监听后重启安装。各版本共用便携目录下的 `captures` 对局库。若需回到已安装的旧版，可退出后台，把 `current.txt` 改为 `versions` 中对应的版本目录名，再启动。
+- **Windows 便携版**　启动时优先复用可用的 64 位 Python 和 Pillow。缺少任一依赖时，启动器从包内校验并解压专用环境到当前版本的 `runtime` 目录，后续启动直接复用。整个过程可离线完成，无需管理员权限，无需修改 PATH。发现新版后可查看发行说明、下载更新，并在停止监听后重启安装。各版本共用便携目录下的 `captures` 对局库。若需回到已安装的旧版，可退出后台，把 `current.txt` 改为 `versions` 中对应的版本目录名，再启动。
 - **Windows 源码版**　发现新版后可从观察台打开发行页。开发者可自行更新 Git 工作区。
 - **Android**　下载后校验 APK 的大小、SHA-256、包名、版本及签名。停止监控后，由 Android 系统安装界面确认覆盖升级。
 
 ### 准备正式发行
 
 运行 `py -3 tools/prepare_artwork.py` 可以从固定的公开资源版本补齐可选自带干员头像及赛季补充图像。打包时会带上已准备的图像。
+
+Windows 打包脚本首次构建从 python.org 和 PyPI 下载固定版本的 CPython 嵌入包与 Pillow wheel，并核对 SHA-256。缓存放在 `dist/runtime-cache`。上游许可证随两个原始文件分发。构建完毕后，在有 Python 和 Pillow 的 Windows x64 机器上运行 `py -3 tools/test_windows_package.py -v`，可从实际 ZIP 验证环境复用、缺少 Pillow 和离线安装。
 
 在 `release.properties` 更新应用版本和递增的 Android 版本码，提交对应源码。运行 `py -3 tools/package_windows.py` 生成 `dist/ark-observer-windows.zip`。按照 [Android 构建说明](android/README.md) 生成正式签名的 `ark-observer-android.apk`。在相同源码提交上建立 `v主版本.次版本.修订号` 标签，将两个原名文件上传到该标签的正式 GitHub Release。客户端按平台读取 GitHub 提供的文件大小和 SHA-256。只推送源码或发布预发行版不会触发升级。

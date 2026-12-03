@@ -10,6 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
@@ -22,7 +23,10 @@ class PortableUpgradeTests(unittest.TestCase):
     def test_install_restarts_new_backend_with_same_match_store(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
-            package = build(folder / ASSET)
+            # This tests the updater with a working host interpreter. The finished
+            # offline archives are exercised separately in tools/test_windows_package.py.
+            with patch("tools.package_windows.bundle_runtime"):
+                package = build(folder / ASSET)
             body = package.read_bytes()
             latest = json.dumps({"tag_name":"v"+VERSION, "draft":False,"prerelease":False,"body":"fixture",
                 "assets":[{"name":ASSET,"browser_download_url":f"{RELEASES}/download/v{VERSION}/{ASSET}",
