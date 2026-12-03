@@ -18,7 +18,7 @@ abstract class CaptureActivity extends Activity {
     private SharedPreferences prefs;
     private AndroidUpdates updates;
     private String updateLabel = "检查更新";
-    private boolean updateEnabled, updateAvailable, showStats;
+    private boolean updateEnabled, updateAvailable;
     private volatile String snapshot = "{}";
     private final ArrayList<String> installed = new ArrayList<>();
     private int pending;
@@ -31,7 +31,6 @@ abstract class CaptureActivity extends Activity {
         if (state != null) {
             pending = state.getInt("pending");
             proposedName = state.getString("name");
-            showStats = state.getBoolean("showStats");
         }
         for (String pkg : PACKAGES) {
             if (getPackageManager().getLaunchIntentForPackage(pkg) != null) installed.add(pkg);
@@ -61,13 +60,13 @@ abstract class CaptureActivity extends Activity {
         String message = prefs.getString("message", "监听未启动");
         if (pending == START) message = "等待采集授权";
         else if (pending == STOP) message = "正在停止监听";
-        else if (active && !prefs.contains("tree")) message = "录制中 · 请在更多操作中连接录制目录";
+        else if (active && !prefs.contains("tree")) message = "录制中";
         else if (!active && installed.isEmpty()) message = "未找到已安装的明日方舟";
         try {
             snapshot = new JSONObject().put("state",state).put("message",message)
                     .put("pending",pending != 0).put("games",installed.size())
                     .put("game",gameName(selected())).put("directory",prefs.contains("tree"))
-                    .put("hasFile",prefs.contains("file"))
+                    .put("version",BuildConfig.VERSION_NAME)
                     .put("updateLabel",updateLabel).put("updateEnabled",updateEnabled)
                     .put("updateAvailable",updateAvailable).toString();
         } catch (JSONException e) { throw new IllegalStateException(e); }
@@ -109,15 +108,11 @@ abstract class CaptureActivity extends Activity {
                 else control(START);
                 break;
             case "stop": if (active()) control(STOP); break;
-            case "directory": directory(); break;
+            case "directory": if (active() && !prefs.contains("tree")) directory(); break;
             case "game": chooseGame(false); break;
             case "open":
                 Intent intent = getPackageManager().getLaunchIntentForPackage(selected());
                 if (intent != null) startActivity(intent);
-                break;
-            case "stats":
-                if (active() && pending == 0) { showStats = true; control(STATUS); }
-                else if (pending == 0) showRecordingInfo();
                 break;
             case "update": if (updateEnabled) updates.open(); break;
         }
@@ -153,16 +148,10 @@ abstract class CaptureActivity extends Activity {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/emanuele-f/PCAPdroid/releases")))).show();
         }
     }
-    private void showRecordingInfo() {
-        new AlertDialog.Builder(this).setTitle("收发统计")
-                .setMessage(prefs.getString("stats","尚无收发统计") + "\n\nDownload/PCAPdroid/" + prefs.getString("file",""))
-                .setPositiveButton("关闭", null).show();
-    }
     @Override protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putInt("pending", pending);
         state.putString("name", proposedName);
-        state.putBoolean("showStats", showStats);
     }
     @Override protected void onRestart() { super.onRestart(); checkOnResume = pending == 0; }
     @Override protected void onResume() {
@@ -204,23 +193,13 @@ abstract class CaptureActivity extends Activity {
             edit.putString("message", request == START ? "未启动监控 · 请求已取消或启动失败" : "采集服务未确认操作");
         } else if (request == START) {
             edit.putBoolean("active", true).putString("message", "监控中")
-                .putString("file", proposedName).putString("game", selected()).putString("stats", "等待游戏流量");
+                .putString("file", proposedName).putString("game", selected());
         } else {
             boolean running = request == STATUS && data != null && data.getBooleanExtra("running", false);
             edit.putBoolean("active", running).putString("message", running ? "监控中" : "监控已停止");
-            if (data != null && data.hasExtra("pkts_sent")) {
-                edit.putString("stats", String.format(Locale.CHINA, "发送 %,d 包　接收 %,d 包\n已录 %.1f KiB",
-                    data.getIntExtra("pkts_sent", 0), data.getIntExtra("pkts_rcvd", 0),
-                    data.getLongExtra("bytes_dumped", 0) / 1024.0));
-            }
         }
         edit.apply();
         refreshView();
-        if (request == STATUS && showStats) {
-            showStats = false;
-            if (result == RESULT_OK) showRecordingInfo();
-            else Toast.makeText(this,"未取得收发统计",Toast.LENGTH_LONG).show();
-        }
         if (request == START && result == RESULT_OK && !prefs.contains("tree")) directory();
     }
 }

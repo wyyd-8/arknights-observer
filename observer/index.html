@@ -2,14 +2,15 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>卫戍协议 · 观察台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/observer.css"></head>
 <body>
-<header class="mast"><div class="shell mast-inner"><div class="brand"><i class="mark" aria-hidden="true"></i>卫戍协议<span class="slash">/</span><span>观察台</span></div>
+<header class="mast"><div class="shell mast-inner"><div class="brand"><i class="mark" aria-hidden="true"></i>卫戍协议<span class="slash">/</span><span>观察台 <small id="app-version" aria-label="应用版本"></small></span></div>
 <div class="service"><span class="lamp"></span><span id="service" role="status">连接后台中</span><button id="capture" class="primary" disabled>启动监听</button></div></div></header>
 <main class="shell">
 <nav><div class="pick"><label for="games">对局记录</label>
 <div class="record-picker"><select id="games" aria-label="选择对局"><option>正在读取…</option></select><button id="import">打开回放文件</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 <button id="follow" hidden>返回实时</button></div>
-<div class="actions"><button id="watch" disabled>运营回放</button><button id="poster" disabled>导出海报</button><button id="download" disabled>导出 JSON</button><details class="menu"><summary aria-label="更多操作">•••</summary><div><button id="rename-game" disabled>重命名</button><button id="delete-game" disabled>删除当前对局</button><button id="device-open" hidden>打开明日方舟</button><button id="device-game" hidden>选择游戏服</button><button id="device-directory" hidden>连接录制目录</button><button id="device-stats" hidden>查看收发统计</button><button id="check-update">检查更新</button><button id="exit">退出后台</button></div></details></div></nav>
+<div class="actions"><button id="watch" disabled>运营回放</button><button id="poster" disabled>导出海报</button><button id="download" disabled>导出 JSON</button><details class="menu"><summary aria-label="更多操作">•••</summary><div><button id="rename-game" disabled>重命名</button><button id="delete-game" disabled>删除当前对局</button><button id="device-open" hidden>打开明日方舟</button><button id="device-game" hidden>选择游戏服</button><button id="check-update">检查更新</button><button id="exit">退出后台</button></div></details></div></nav>
 <div class="notice" id="update-banner" hidden><span id="update-label"></span> <button id="view-update">查看更新</button></div>
+<div class="notice" id="directory-notice" hidden>需授权读取录制目录才能同步对局。 <button id="device-directory">授权读取目录</button></div>
 <div class="notice" id="notice" role="status" hidden></div>
 <section class="summary"><div><div class="match-name" id="match-name">尚未选择对局</div><div class="round-line"><h1>第 <b id="round">—</b><select id="round-picker" aria-label="跳到回合开始的记录" title="跳到回合开始的记录" hidden></select> 回合</h1><span class="phase" id="phase">等待数据</span></div></div>
 <div class="metric"><span>本轮敌人</span><strong id="enemy-total">—</strong></div><div class="metric"><span>资金</span><strong id="money">—</strong></div></section>

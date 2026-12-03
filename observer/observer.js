@@ -23,6 +23,7 @@ const mobile = window.MobileObserver;
 const pendingMobile = new Map();
 let requestNumber = 0;
 if (mobile) {
+  el('app-version').textContent = 'v'+JSON.parse(mobile.deviceState()).version;
   el('exit').hidden = true;
   window.mobileReply = (id,status,mime,encoded) => {
     const done = pendingMobile.get(id);
@@ -180,15 +181,12 @@ function showHeader() {
       capture.message = device.message;
     capture.state = device.state;
     deviceBusy = device.pending || (!device.games && device.state === 'idle');
-    el('device-directory').hidden = false;
+    el('directory-notice').hidden = device.state !== 'running' || device.directory;
     el('device-directory').disabled = device.pending;
-    el('device-directory').textContent = device.directory ? '更换录制目录' : '连接录制目录';
     el('device-game').hidden = device.games < 2;
     el('device-game').disabled = device.state !== 'idle' || device.pending;
     el('device-game').textContent = '选择游戏服 · '+device.game;
     el('device-open').hidden = !device.games;
-    el('device-stats').hidden = !device.hasFile && device.state !== 'running';
-    el('device-stats').disabled = device.pending;
     el('check-update').textContent = device.updateLabel;
     el('check-update').disabled = !device.updateEnabled;
     el('update-banner').hidden = !device.updateAvailable;
@@ -604,15 +602,17 @@ for (const box of [el('log'), el('bonds')]) {
 clearView();refresh();setInterval(refresh,1000);
 
 if (mobile) {
-  for (const name of ['open','game','directory','stats']) {
+  for (const name of ['open','game']) {
     el('device-'+name).onclick=()=>{document.querySelector('.menu').open=false;mobile.deviceMenu(name);};
   }
+  el('device-directory').onclick=()=>mobile.deviceMenu('directory');
   el('check-update').onclick=el('view-update').onclick=()=>{document.querySelector('.menu').open=false;mobile.deviceMenu('update');};
 } else {
   const dialog = el('update-dialog'), button = el('update-action');
   let timer, pending = false;
   function showUpdate(info) {
     const {state, version, current, error, notes, portable, page, size} = info;
+    el('app-version').textContent = 'v'+current;
     const message = {
       idle:'尚未检查', checking:'正在检查 GitHub…', current:'当前没有可用更新',
       available:'发现新版本 '+version, downloading:'正在下载并校验安装包…',

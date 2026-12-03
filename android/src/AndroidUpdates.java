@@ -125,7 +125,7 @@ final class AndroidUpdates {
                 host.runOnUiThread(() -> {
                     if (!visible()) return;
                     latest = found;
-                    label(found == null ? "检查更新 · v"+BuildConfig.VERSION_NAME : "发现新版 · v"+found.version);
+                    label(found == null ? "检查更新" : "发现新版 · v"+found.version);
                     if (manual) {
                         if (found != null) details();
                         else message("当前没有可用更新");

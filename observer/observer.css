@@ -99,3 +99,4 @@ nav{padding-block:18px;gap:10px;flex-wrap:wrap}.pick{min-width:0;flex-wrap:wrap}
   .review-columns > section + section { border-left: 0; border-top: 1px solid var(--line); }
   .review-columns .subhead { margin-inline: 11px; }
 }
+#app-version{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}

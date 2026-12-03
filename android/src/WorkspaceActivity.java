@@ -104,7 +104,7 @@ public final class WorkspaceActivity extends CaptureActivity {
         @JavascriptInterface public String deviceState() { return captureSnapshot(); }
         @JavascriptInterface public void deviceMenu(String action) {
             runOnUiThread(() -> {
-                if (onObserverPage() && Arrays.asList("directory","game","stats","open","update").contains(action))
+                if (onObserverPage() && Arrays.asList("directory","game","open","update").contains(action))
                     deviceAction(action);
             });
         }
