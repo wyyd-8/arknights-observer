@@ -8,7 +8,8 @@
 <nav><div class="pick"><label for="games">对局记录</label>
 <div class="record-picker"><select id="games" aria-label="选择对局"><option>正在读取…</option></select><button id="import">打开回放文件</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 <button id="follow" hidden>返回实时</button></div>
-<div class="actions"><button id="watch" disabled>运营回放</button><button id="poster" disabled>导出海报</button><button id="download" disabled>导出 JSON</button><details class="menu"><summary aria-label="更多操作">•••</summary><div><button id="rename-game" disabled>重命名</button><button id="delete-game" disabled>删除当前对局</button><button id="exit">退出后台</button></div></details></div></nav>
+<div class="actions"><button id="watch" disabled>运营回放</button><button id="poster" disabled>导出海报</button><button id="download" disabled>导出 JSON</button><details class="menu"><summary aria-label="更多操作">•••</summary><div><button id="rename-game" disabled>重命名</button><button id="delete-game" disabled>删除当前对局</button><button id="check-update">检查更新</button><button id="exit">退出后台</button></div></details></div></nav>
+<div class="notice" id="update-banner" hidden><span id="update-label"></span> <button id="view-update">查看更新</button></div>
 <div class="notice" id="notice" role="status" hidden></div>
 <section class="summary"><div><div class="match-name" id="match-name">尚未选择对局</div><div class="round-line"><h1>第 <b id="round">—</b><select id="round-picker" aria-label="跳到回合开始的记录" title="跳到回合开始的记录" hidden></select> 回合</h1><span class="phase" id="phase">等待数据</span></div></div>
 <div class="metric"><span>本轮敌人</span><strong id="enemy-total">—</strong></div><div class="metric"><span>资金</span><strong id="money">—</strong></div></section>
@@ -26,6 +27,11 @@
 <details class="segments" id="segments"><summary><span>记录片段</span><small id="coverage">尚无记录</small></summary><div id="parts"></div></details>
 </main>
 <div id="enemy-detail" role="tooltip" hidden></div>
+<dialog id="update-dialog" class="export-dialog" aria-labelledby="update-title">
+  <h2 id="update-title">软件更新</h2>
+  <p id="update-state" role="status"></p><pre id="update-notes" style="white-space:pre-wrap;max-height:40vh;overflow:auto"></pre>
+  <form method="dialog"><div><button>关闭</button><button type="button" class="primary" id="update-action" hidden></button></div></form>
+</dialog>
 <dialog id="rename-dialog" class="export-dialog" aria-labelledby="rename-title">
   <form method="dialog">
     <h2 id="rename-title">重命名对局</h2>

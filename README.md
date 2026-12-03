@@ -21,3 +21,17 @@ Windows 从本机 Windows Packet Monitor 读取对应 TCP 连接。Android 由 P
 - [ArknightsGameResource](https://github.com/yuanyan3060/ArknightsGameResource) 提供可选角色和敌人图像参考。
 
 在 Windows 运行 `py -3 -X utf8 -m unittest discover -q` 可执行使用合成输入的测试。
+
+## 软件更新
+
+观察台启动后会在后台向 GitHub 查询本仓库的最新正式 Release。检查仅发送版本查询请求，离线时仍可使用本地对局。Windows 可在省略号菜单中点「检查更新」，Android 的入口在监控页。
+
+- **Windows 便携版**　解压发行包，安装上述 Python 和 Pillow，双击 `Start.cmd`。发现新版后可查看发行说明、下载更新，并在停止监听后重启安装。各版本共用便携目录下的 `captures` 对局库。若需回到已安装的旧版，可退出后台，把 `current.txt` 改为 `versions` 中对应的版本目录名，再启动。
+- **Windows 源码版**　发现新版后可从观察台打开发行页。开发者可自行更新 Git 工作区。
+- **Android**　下载后校验 APK 的大小、SHA-256、包名、版本及签名。停止监控后，由 Android 系统安装界面确认覆盖升级。
+
+### 准备正式发行
+
+运行 `py -3 tools/prepare_artwork.py` 可以从固定的公开资源版本补齐可选自带干员头像及赛季补充图像。打包时会带上已准备的图像。
+
+在 `release.properties` 更新应用版本和递增的 Android 版本码，提交对应源码。运行 `py -3 tools/package_windows.py` 生成 `dist/ark-observer-windows.zip`。按照 [Android 构建说明](android/README.md) 生成正式签名的 `ark-observer-android.apk`。在相同源码提交上建立 `v主版本.次版本.修订号` 标签，将两个原名文件上传到该标签的正式 GitHub Release。客户端按平台读取 GitHub 提供的文件大小和 SHA-256。只推送源码或发布预发行版不会触发升级。

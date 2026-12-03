@@ -73,6 +73,8 @@ public final class MonitorActivity extends Activity {
             startActivityForResult(pick, TREE);
         });
         file = label("", 14);
+        Button updates = button("检查更新", null);
+        new AndroidUpdates(this, updates, () -> pending != 0 || active()).check(false);
         refreshView();
         checkOnResume = true;
     }

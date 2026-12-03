@@ -34,7 +34,7 @@ def pack(name, files):
 
 
 def prepare():
-    modules = ("protocol.py", "battle.py", "battle_review.py", "match_archive.py", "mobile_capture.py",
+    modules = ("app_updates.py", "release.properties", "protocol.py", "battle.py", "battle_review.py", "match_archive.py", "mobile_capture.py",
                "observer_service.py", "operation_replay.py", "replay_art.py", "stats_poster.py",
                "route_poster.py", "boss_poster.py", "rulesets.py", "act3autochess-V3_1-rules.json")
     core = [(ROOT / name, name) for name in modules]

@@ -3,12 +3,13 @@ from datetime import datetime, timedelta, timezone
 import json
 import sqlite3
 
+from app_updates import portable_root
 from rulesets import use_ruleset
 from battle import health, player_profiles, player_sections
 from battle_review import frame_actions
 from protocol import LEGACY_RULESET_VERSION, RULESET_VERSION, Match, ROOT, STAGE, phase_boards, phase_bonds, player_bond_states, reconnect_snapshot, roster, shop, wire_keys
 
-ARCHIVE = ROOT / "captures" / "对局" / "观察记录.sqlite3"
+ARCHIVE = (portable_root(ROOT) or ROOT) / "captures" / "对局" / "观察记录.sqlite3"
 TZ = timezone(timedelta(hours=8))
 BOARD_ACTIONS = ("移动\t", "换位\t", "转向\t", "阵容更新\t")
 SEGMENT_COLUMNS = """(id INTEGER PRIMARY KEY AUTOINCREMENT, game INTEGER, start REAL, last REAL,

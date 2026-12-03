@@ -581,3 +581,51 @@ for (const box of [el('log'), el('bonds')]) {
   }).observe(box);
 }
 clearView();refresh();setInterval(refresh,1000);
+
+if (mobile) {
+  el('check-update').hidden = true; // Android manages updates from the native monitor.
+} else {
+  const dialog = el('update-dialog'), button = el('update-action');
+  let timer, pending = false;
+  function showUpdate(info) {
+    const {state, version, current, error, notes, portable, page, size} = info;
+    const message = {
+      idle:'尚未检查', checking:'正在检查 GitHub…', current:'当前没有可用更新',
+      available:'发现新版本 '+version, downloading:'正在下载并校验安装包…',
+      ready:'下载完成，可在停止监听后重启安装', applying:'正在重启观察台…', error:'检查更新失败'
+    }[state];
+    el('update-state').textContent = '当前版本 '+current+' · '+(error || message);
+    el('update-notes').textContent = [version && ('v'+version+' · '+(size/1048576).toFixed(1)+' MiB'), notes].filter(Boolean).join('\n\n');
+    el('update-banner').hidden = !version;
+    el('update-label').textContent = message;
+    button.hidden = !['available','ready','error'].includes(state);
+    button.textContent = state==='ready'?'重启并安装':state==='error'?'重新检查':portable?'下载更新':'查看正式发行版';
+    button.onclick = () => {
+      if (state==='available' && !portable) window.open(page,'_blank','noopener');
+      else runUpdate(state==='ready'?'install':state==='available'?'download':'check');
+    };
+    clearTimeout(timer);
+    if (['checking','downloading'].includes(state)) timer=setTimeout(()=>runUpdate(),900);
+    if (state==='applying') {
+      button.hidden = true;
+      const reconnect = async () => {
+        try {
+          const fresh=await api('/api/update');
+          if (fresh.current===version) {location.reload();return;}
+        } catch {}
+        setTimeout(reconnect,1000);
+      };
+      setTimeout(reconnect,1000);
+    }
+  }
+  async function runUpdate(action) {
+    if (pending) return;
+    pending=true;
+    try {showUpdate(await api('/api/update',action?{action}:undefined));}
+    catch (error) {el('update-state').textContent=error.message;}
+    finally {pending=false;}
+  }
+  el('check-update').onclick=()=>{dialog.showModal();runUpdate('check');};
+  el('view-update').onclick=()=>{dialog.showModal();runUpdate();};
+  runUpdate('auto');
+}

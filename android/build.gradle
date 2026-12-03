@@ -3,16 +3,36 @@ plugins {
     id 'com.chaquo.python' version '17.2.0'
 }
 
+def releaseInfo = new Properties()
+file("../release.properties").withInputStream { releaseInfo.load(it) }
+
 android {
+    buildFeatures { buildConfig true }
     namespace 'org.arkobserver.mobile'
     compileSdk 36
     defaultConfig {
         applicationId 'org.arkobserver.mobile'
         minSdk 29
         targetSdk 34
-        versionCode 2
-        versionName '0.2'
+        versionCode releaseInfo.androidVersionCode.toInteger()
+        versionName releaseInfo.version
+        buildConfigField 'String', 'RELEASE_REPOSITORY', '"' + releaseInfo.repository + '"'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    signingConfigs {
+        if (System.getenv('ARK_SIGNING_STORE')) {
+            production {
+                storeFile file(System.getenv('ARK_SIGNING_STORE'))
+                storePassword System.getenv('ARK_SIGNING_STORE_PASSWORD')
+                keyAlias System.getenv('ARK_SIGNING_ALIAS')
+                keyPassword System.getenv('ARK_SIGNING_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingConfigs.findByName('production')) signingConfig signingConfigs.production
+        }
     }
     sourceSets.main {
         manifest.srcFile 'AndroidManifest.xml'
@@ -20,9 +40,14 @@ android {
         assets.srcDirs = ['build/mobile-assets']
         res.srcDirs = ['res']
     }
+    sourceSets.test.java.srcDirs = ['tests']
 }
 
-dependencies { implementation 'androidx.core:core:1.15.0' }
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
 
 chaquopy {
     defaultConfig {

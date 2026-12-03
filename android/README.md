@@ -15,4 +15,6 @@
 
 需要 JDK 17、Gradle 9.3.1、Android SDK Platform 36 和 Build Tools 36、Python 3.13（供 Chaquopy 使用），以及 `py -3` 或 `python3` 可用的 Python 3.11 或以上（打包素材）。在项目根目录运行 `./android/build.ps1 -Sdk <SDK目录> -Jdk <JDK目录> -Gradle <gradle.bat路径>`，生成本地调试签名 APK。
 
+发布正式版时，通过环境变量 `ARK_SIGNING_STORE`、`ARK_SIGNING_ALIAS`、`ARK_SIGNING_STORE_PASSWORD` 和 `ARK_SIGNING_KEY_PASSWORD` 指定发布密钥库的绝对路径、别名和密码，再使用相同命令附加 `-Release`。产物为 `build/ark-observer-android.apk`。后续正式版须使用相同签名，系统才可保留应用内的对局并覆盖升级。调试签名和正式签名不同，切换前请先导出需要保留的对局。
+
 构建时复用桌面已固定版本的上游组件与素材缓存，首次构建会补齐赛季地图、棋子、敌人等所需素材。运行时从 APK 安装到应用私有目录。Android WebView 从应用内读取页面和数据，没有对外监听的 HTTP 服务。录制通过 PCAPdroid 的[公开接口](https://github.com/emanuele-f/PCAPdroid/blob/v2.0.5/docs/app_api.md) 完成。

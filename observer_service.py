@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 import webbrowser
 
+from app_updates import Updates, portable_root
 from match_archive import ARCHIVE, Archive
 from protocol import ROOT
 from rulesets import RULESET_VERSION, display_art, load_rules
@@ -198,6 +199,9 @@ class Observer(ThreadingHTTPServer):
         self.archive_path = archive_path
         archive = Archive(archive_path)
         self.capture = Capture()
+        self.updates = Updates(portable_root(ROOT))
+        self.lifecycle = threading.Lock()
+        self.restart = False
         self.replay_lock = threading.Lock()
         self.replays = {}
         with closing(archive.db):
@@ -292,11 +296,28 @@ class Handler(BaseHTTPRequestHandler):
         cap = self.server.capture
         if post and url.path=="/api/worker":
             return self.reply({"continue":cap.heartbeat(self.headers.get("Authorization","").removeprefix("Bearer "),data)})
+        if url.path == "/api/update":
+            updates = self.server.updates
+            if post:
+                action = data.get("action")
+                if action == "install":
+                    with self.server.lifecycle:
+                        if cap.snapshot()["state"] != "idle":
+                            raise ValueError("请先停止监听再安装更新")
+                        updates.activate()
+                        self.server.restart = True
+                    threading.Thread(target=self.server.shutdown, daemon=True).start()
+                else:
+                    updates.start(action)
+            return self.reply(updates.snapshot())
         if post and url.path in ("/api/start","/api/stop"):
-            if url.path.endswith("start"):
-                cap.start(self.server.server_port)
-            else:
-                cap.stop()
+            with self.server.lifecycle:
+                if self.server.restart:
+                    raise ValueError("正在重启观察台")
+                if url.path.endswith("start"):
+                    cap.start(self.server.server_port)
+                else:
+                    cap.stop()
             return self.reply(cap.snapshot())
         if post and url.path=="/api/shutdown":
             if cap.snapshot()["state"]!="idle":
@@ -411,6 +432,9 @@ def main():
         if args.open:
             webbrowser.open(url)
         server.serve_forever()
+    if server.restart:
+        launcher = server.updates.base / "launch.pyw"
+        subprocess.Popen([sys.executable, str(launcher), "--port", str(args.port)], cwd=launcher.parent)
 
 
 if __name__=="__main__":

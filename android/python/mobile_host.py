@@ -216,7 +216,7 @@ def request(host, path, method="GET", body=""):
     call.headers = {"Host":"127.0.0.1:0", "Origin":"http://127.0.0.1:0"}
     try:
         if host == "observer.invalid":
-            if urlsplit(path).path in {"/api/start","/api/stop","/api/shutdown","/api/worker"}:
+            if urlsplit(path).path in {"/api/start","/api/stop","/api/shutdown","/api/worker","/api/update"}:
                 raise ValueError("请在手机监控页管理录制")
             capture = SimpleNamespace(snapshot=lambda: capture_state.copy())
             call.server = SimpleNamespace(server_port=0, archive=archive, capture=capture, open_replay=open_replay)
