@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from match_archive import Archive
-from mobile_capture import decode, packets
+from mobile_capture import GameConnections, decode, packets, pcap_format, pcap_records
 
 
 def pcap(records):
@@ -25,15 +25,42 @@ def incoming_tcp(version, seq, payload, port=6101):
 
 
 class MobileCaptureTests(unittest.TestCase):
-    def test_same_local_socket_and_sequence_on_both_game_ports(self):
+    def test_strong_phase_only_and_replay_both_directions_from_file(self):
+        body = bytes([1, 3, 1]) + bytes(8) + bytes([0, 1, 1]) + bytes(13)
+        frame = struct.pack(">II",len(body),0x12e)+body
+        # A lookalike phase on a second connection has no valid player health list.
+        bad = struct.pack(">II",3,0x12e) + body[:3]
+        client = bytearray(incoming_tcp(4,888,b"early request",49155))
+        client[20:24] = client[22:24]+client[20:22]
+        records = [incoming_tcp(4,20,bad,6101), bytes(client),
+                   incoming_tcp(4,100,frame[:6],49155), incoming_tcp(4,106,frame[6:],49155)]
+        source = BytesIO(pcap(records))
+        layout = pcap_format(source)
+        detector = GameConnections()
+        reader = pcap_records(source,layout)
+        seen = []
+        for i in range(len(records)):
+            offset = source.tell()
+            stamp, ip = next(reader)
+            end = source.tell()
+            seen.extend(detector.feed(source,layout,offset,stamp,ip))
+            self.assertEqual(source.tell(),end)
+            if i < 3:
+                self.assertFalse(seen)
+        self.assertEqual([tcp[0][-1] for _,tcp in seen],[49155]*3)
+        self.assertEqual([tcp[1] for _,tcp in seen],[False,True,True])
+        self.assertEqual(seen[0][1][-1],b"early request")
+        self.assertLess(seen[0][0],seen[-1][0])
+
+    def test_same_local_socket_and_sequence_on_three_unrelated_ports(self):
         body = bytes([1, 3, 1]) + bytes(8) + bytes([0, 1, 1]) + bytes(13)
         frame = struct.pack(">II", len(body), 0x12e) + body
         raw = pcap([incoming_tcp(6, seq, data, port) for seq,data in ((100,frame[:6]),(106,frame[6:]))
-                    for port in (6100,6101,6000)])
+                    for port in (443,8917,32002)])
         archive = Archive(Path(":memory:"))
         with closing(archive.db):
-            self.assertEqual(decode(BytesIO(raw), archive)["in"], 4)
-            self.assertEqual(archive.db.execute("SELECT count(*) FROM segments").fetchone()[0], 2)
+            self.assertEqual(decode(BytesIO(raw), archive)["in"], 6)
+            self.assertEqual(archive.db.execute("SELECT count(*) FROM segments").fetchone()[0], 3)
 
     def test_truncated_record_is_not_a_successful_import(self):
         with self.assertRaisesRegex(ValueError, "未写完"):

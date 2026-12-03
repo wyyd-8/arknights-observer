@@ -1,6 +1,6 @@
 """Turn an Android observer PCAPdroid recording into ordinary operation replay JSON."""
 import argparse
-from collections import Counter
+from collections import Counter, OrderedDict
 from contextlib import closing
 import json
 from pathlib import Path
@@ -8,10 +8,8 @@ import struct
 from tempfile import TemporaryDirectory
 
 from match_archive import Archive, SegmentWriter
-from protocol import Stream
-
-
-GAME_PORTS = (6101, 6100)
+from battle import health, player_sections
+from protocol import STARTING_BAND, STAGE, Stream, wire_keys
 
 
 def pcap_format(source):
@@ -46,8 +44,7 @@ def packets(source):
     return pcap_records(source, pcap_format(source))
 
 
-def game_tcp(ip, port=None):
-    ports = GAME_PORTS if port is None else (port,)
+def tcp_segment(ip):
     if not ip:
         return
     version = ip[0] >> 4
@@ -71,26 +68,100 @@ def game_tcp(ip, port=None):
         return
     sport, dport, seq = struct.unpack_from(">HHI", ip, off)
     length = (ip[off + 12] >> 4) * 4
-    if length < 20 or off + length > end or (sport not in ports and dport not in ports):
+    if length < 20 or off + length > end:
         return
-    incoming = sport in ports
-    flow = (dst, dport, src, sport) if incoming else (src, sport, dst, dport)
-    return flow, incoming, seq, ip[off + 13], ip[off + length:end]
+    return (src, sport), (dst, dport), seq, ip[off + 13], ip[off + length:end]
+
+
+def game_evidence(kind, body):
+    if kind == 0x12C:
+        return bool((wire_keys(STAGE, body) or wire_keys(STARTING_BAND, body)) and any(player_sections(body)))
+    return (kind == 0x12E and len(body) >= 13 and 1 <= body[0] <= 4 and 2 <= body[1] <= 7
+            and 1 <= body[2] <= 99 and bool(health(body, 11)))
+
+
+class Candidate:
+    def __init__(self, offset, syn):
+        self.offset = offset
+        self.syn = syn
+        self.probes = {}
+        self.server = None
+        self.closed = set()
+
+    def recognizes(self, sender, seq, flags, data):
+        if not data:
+            return False
+        probe = self.probes.get(sender)
+        if probe is None:
+            self.probes[sender] = probe = Stream(True)
+        frames = probe.feed(seq + bool(flags & 2), data)
+        if sum(map(len, probe.pending.values())) > 262144:
+            self.probes.pop(sender)
+        return any(game_evidence(kind, body) for kind, body in frames)
+
+
+def oriented(tcp, server):
+    sender, receiver, seq, flags, data = tcp
+    incoming = sender == server
+    client = receiver if incoming else sender
+    return (*client, *server), incoming, seq, flags, data
+
+
+class GameConnections:
+    """Discover the server by a structured reply, then reread this connection's PCAP prefix."""
+    def __init__(self):
+        self.flows = OrderedDict()
+
+    def feed(self, source, layout, offset, stamp, ip):
+        tcp = tcp_segment(ip)
+        if tcp is None:
+            return
+        sender, receiver, seq, flags, data = tcp
+        key = tuple(sorted((sender, receiver)))
+        syn = (sender, seq) if flags & 2 and not flags & 16 else None
+        flow = self.flows.get(key)
+        if flow is None or (syn and syn != flow.syn):
+            if not (syn or data):
+                return
+            flow = self.flows[key] = Candidate(offset, syn)
+            if len(self.flows) > 64:
+                self.flows.popitem(last=False)
+        self.flows.move_to_end(key)
+        if flags & 1:
+            flow.closed.add(sender)
+        if flags & 4 or len(flow.closed) == 2:
+            self.flows.pop(key)
+        if flow.server is not None:
+            yield stamp, oriented(tcp, flow.server)
+        elif flow.recognizes(sender, seq, flags, data):
+            flow.server = sender
+            flow.probes.clear()
+            end = source.tell()
+            try:
+                source.seek(flow.offset)
+                records = pcap_records(source, layout)
+                while source.tell() < end:
+                    early_stamp, early_ip = next(records)
+                    early = tcp_segment(early_ip)
+                    if early and ((early[0],early[1]) == key or (early[1],early[0]) == key):
+                        yield early_stamp, oriented(early, sender)
+            finally:
+                source.seek(end)
 
 
 def decode(source, archive, port=None):
-    return decode_records(packets(source), archive, {}, port)
-
-
-def decode_records(records, archive, sessions, port=None):
+    layout = pcap_format(source)
+    detector = GameConnections()
+    sessions = {}
     totals = Counter()
-    for stamp, ip in records:
+    offset = source.tell()
+    for stamp, ip in pcap_records(source, layout):
         totals["packets"] += 1
-        tcp = game_tcp(ip, port)
-        if tcp is None:
-            continue
-        totals["in" if tcp[1] else "out"] += 1
-        decode_tcp(tcp, stamp, archive, sessions)
+        for seen, tcp in detector.feed(source, layout, offset, stamp, ip):
+            if port is None or tcp[0][-1] == port:
+                totals["in" if tcp[1] else "out"] += 1
+                decode_tcp(tcp, seen, archive, sessions)
+        offset = source.tell()
     return totals
 
 

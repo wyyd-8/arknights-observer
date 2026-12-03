@@ -131,6 +131,8 @@ class PortArchive:
 
 class FileTail:
     def __init__(self, source):
+        from mobile_capture import GameConnections
+        self.connections = GameConnections()
         self.source = source
         self.offset = 24
         self.ports = {}
@@ -139,11 +141,8 @@ class FileTail:
         for port in self.ports.values():
             port.stage.db.close()
 
-    def feed(self, stamp, ip):
-        from mobile_capture import decode_tcp, game_tcp
-        tcp = game_tcp(ip)
-        if tcp is None:
-            return
+    def feed(self, stamp, tcp):
+        from mobile_capture import decode_tcp
         port = tcp[0][-1]
         if port not in self.ports:
             # Keep the original 6101 packet/segment ordinals, including deleted records.
@@ -184,8 +183,8 @@ def sync_file(fd, live=False):
         first_end = source.tell()
         source.seek(0)
         key = hashlib.sha256(source.read(first_end)).hexdigest()
-        # A legacy byte cursor meant only 6101 was checked. Re-read such files once.
-        cursor_key = key + ":6100+6101"
+        # Earlier cursors covered only fixed ports; rerun discovery once for old files.
+        cursor_key = key + ":protocol-v1"
         previous = dest.db.execute("SELECT consumed FROM mobile_files WHERE source=?", (cursor_key,)).fetchone()
         tail = getattr(scanner, "tail", None)
         if previous and previous[0] == size and (not live or (tail and tail.source == key and tail.offset == size
@@ -205,7 +204,8 @@ def sync_file(fd, live=False):
                     if live:
                         break
                     raise
-                tail.feed(stamp, ip)
+                for seen, tcp in tail.connections.feed(source, layout, tail.offset, stamp, ip):
+                    tail.feed(seen, tcp)
                 tail.offset = source.tell()
             with dest.db:
                 dest.db.execute("BEGIN IMMEDIATE")
