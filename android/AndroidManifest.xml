@@ -8,6 +8,7 @@
         <package android:name="com.hypergryph.arknights"/>
         <package android:name="com.hypergryph.arknights.bilibili"/>
         <package android:name="com.emanuelef.remote_capture"/>
+        <package android:name="org.arkobserver.pcapdroid"/>
     </queries>
     <application android:label="卫戍观察台" android:icon="@mipmap/observer" android:allowBackup="false"
         android:enableOnBackInvokedCallback="true" android:theme="@android:style/Theme.Material.NoActionBar">

@@ -13,7 +13,8 @@ import java.util.*;
 import java.text.SimpleDateFormat;
 
 abstract class CaptureActivity extends Activity {
-    private static final String ENGINE = "com.emanuelef.remote_capture";
+    private static final String UPSTREAM_ENGINE = "com.emanuelef.remote_capture";
+    private static final String OBSERVER_ENGINE = "org.arkobserver.pcapdroid";
     private static final String[] PACKAGES = {"com.hypergryph.arknights", "com.hypergryph.arknights.bilibili"};
     private static final int START = 101, STOP = 102, STATUS = 103, TREE = 104;
     private static final int OVERLAY_START = 105, OVERLAY_MENU = 106;
@@ -167,7 +168,13 @@ abstract class CaptureActivity extends Activity {
     private void control(int request) {
         if (pending != 0) return;
         Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setClassName(ENGINE, ENGINE + ".activities.CaptureCtrl");
+        String engine = prefs.getString("engine", UPSTREAM_ENGINE);
+        if (request == START) {
+            engine = getPackageManager().getLaunchIntentForPackage(OBSERVER_ENGINE) != null
+                    ? OBSERVER_ENGINE : UPSTREAM_ENGINE;
+            prefs.edit().putString("engine", engine).apply();
+        }
+        intent.setClassName(engine, UPSTREAM_ENGINE + ".activities.CaptureCtrl");
         if (request == START) {
             proposedName = "ark-" + new SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.ROOT).format(new Date()) + ".pcap";
             intent.putExtra("action", "start");
@@ -188,10 +195,14 @@ abstract class CaptureActivity extends Activity {
             startActivityForResult(intent, request);
         } catch (ActivityNotFoundException e) {
             pending = 0;
+            if (request != START) {
+                prefs.edit().putBoolean("active", false).putString("message", "采集器已卸载").apply();
+                updateOverlayService();
+            }
             refreshView();
             new AlertDialog.Builder(this).setMessage("请先安装 PCAPdroid，再开始监控。")
-                .setNegativeButton("关闭", null).setPositiveButton("打开官方下载页", (d,w) ->
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/emanuele-f/PCAPdroid/releases")))).show();
+                .setNegativeButton("关闭", null).setPositiveButton("打开下载页", (d,w) ->
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/" + BuildConfig.RELEASE_REPOSITORY + "/releases/latest")))).show();
         }
     }
     @Override protected void onSaveInstanceState(Bundle state) {

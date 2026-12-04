@@ -1,0 +1,39 @@
+diff --git a/app/build.gradle b/app/build.gradle
+index e5d26c4..69983f7 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -4,12 +4,12 @@ android {
+     ndkVersion = "28.2.13676358"
+ 
+     defaultConfig {
+-        applicationId "com.emanuelef.remote_capture"
++        applicationId "org.arkobserver.pcapdroid"
+         minSdkVersion 23
+         compileSdk 37
+         targetSdk 37
+         versionCode 98
+-        versionName "2.0.5"
++        versionName "2.0.5-observer.1"
+ 
+         // only include full translations
+         // NOTE: keep in sync with locales_config.xml
+@@ -43,7 +43,7 @@ android {
+         release {
+             minifyEnabled true
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+-            signingConfig signingConfigs.release
++            // The observer distribution signs the release APK after the build.
+         }
+         debug {
+             // Use a different app ID for debug to allow its coexistence with release builds
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 563cc47..fc34c20 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,5 +1,5 @@
+ <resources>
+-    <string name="pcapdroid_app_name" translatable="false">PCAPdroid</string>
++    <string name="pcapdroid_app_name" translatable="false">PCAPdroid (Observer)</string>
+     <string name="default_collector_host" translatable="false">127.0.0.1</string>
+     <string name="default_collector_port" translatable="false">1234</string>
+     <string name="ip_and_port" translatable="false">%1$s:%2$d</string>

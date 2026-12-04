@@ -1,0 +1,32 @@
+diff --git a/zdtun.c b/zdtun.c
+index 7f071eb..afa3f4a 100644
+--- a/zdtun.c
++++ b/zdtun.c
+@@ -102,6 +102,7 @@ typedef struct zdtun_conn {
+   socket_t sock;
+   zdtun_conn_status_t status;
+   int error;
++  uint8_t udp_replied;
+ 
+   proxy_t *dnat;
+   proxy_mode_t proxy_mode;
+@@ -1996,6 +1997,7 @@ static int handle_udp_reply(zdtun_t *tun, zdtun_conn_t *conn) {
+     // ok
+     conn->tstamp = zdtun_now(tun);
+ 
++    conn->udp_replied = 1;
+     check_dns_purge(tun, conn, payload_ptr, l4_len);
+   }
+ 
+@@ -2138,6 +2140,11 @@ int zdtun_handle_fd(zdtun_t *tun, const fd_set *rd_fds, const fd_set *wr_fds) {
+ 
+ // negative, zero, or positive <=> A before, equal to, or after B
+ static inline int zdtun_conn_cmp_timestamp_asc(zdtun_conn_t *a, zdtun_conn_t *b) {
++  // Under socket pressure, reclaim unanswered UDP mappings first.
++  int a_unanswered = (a->tuple.ipproto == IPPROTO_UDP) && !a->udp_replied;
++  int b_unanswered = (b->tuple.ipproto == IPPROTO_UDP) && !b->udp_replied;
++  if(a_unanswered != b_unanswered)
++    return b_unanswered - a_unanswered;
+   return(a->tstamp - b->tstamp);
+ }
+ 
