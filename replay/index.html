@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if (window.MobileObserver) document.documentElement.classList.add('android-replay');</script>
 <title>卫戍协议 · 运营回放</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/css/theme.css">
@@ -22,7 +23,9 @@
     <button id="rail-toggle" type="button" aria-controls="replay-history" aria-expanded="true">收起时间线</button>
   </section>
   <aside class="history" id="replay-history">
-    <header><h1 id="history-title">操作时间线</h1><small id="stage"></small>
+    <header><h1 id="history-title">操作时间线</h1>
+      <button id="history-details" type="button" aria-expanded="false" aria-controls="stage coverage-note extra-lineup">详情</button>
+      <small id="stage"></small>
       <select id="map-preview" aria-label="预览地图" hidden></select>
       <select id="jump" aria-label="跳到回合检查点" hidden></select>
       <button id="return-self" hidden>返回本人时间线</button>
@@ -43,7 +46,10 @@
   <div id="opening-content"></div>
 </dialog>
 <dialog id="battle-report" aria-labelledby="report-title">
-  <header><h2 id="report-title"></h2><button id="report-close" aria-label="关闭作战记录" autofocus>关闭</button></header>
+  <header><h2 id="report-title"></h2>
+    <button id="report-switch" type="button" aria-controls="report-bonds" aria-expanded="false">盟约变化</button>
+    <button id="report-close" aria-label="关闭作战记录" autofocus>关闭</button>
+  </header>
   <div id="report-body">
     <div id="report-players"></div>
     <aside id="report-bonds" aria-label="盟约层数变化" hidden></aside>

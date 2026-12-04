@@ -175,6 +175,8 @@ main { height: 100dvh; width: 100%; display: grid; grid-template-columns: minmax
 #seek { min-width: 0; flex: 1; accent-color: #71dfba; } #count { font-size: 12px; }
 #unplaced, #status { margin: 0; padding: 4px 10px; color: #ffce81; } #unplaced:empty, #status:empty { display: none; }
 #rail-toggle { display:none; }
+#history-details { display: none; }
+.selection-tools, #report-switch { display: none; }
 @media (pointer: coarse) and (orientation: landscape) {
   #rail-toggle { display:block; position:absolute; left:8px; bottom:7px; z-index:6; padding:6px 10px;
     font:12px/1.4 sans-serif; color:#d6ede7; background:#142324ec; border:1px solid #46615a; border-radius:4px; }
@@ -186,4 +188,98 @@ main { height: 100dvh; width: 100%; display: grid; grid-template-columns: minmax
   html { font-size: calc(100vw / 19.2); }
   main { grid-template-columns: minmax(0, 1fr); grid-template-rows: min(56.25vw, 48dvh) minmax(0, 1fr); }
   .history { border-left: 0; border-top: 1px solid #364445; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .android-replay .history { min-width: 0; font: 12px/1.35 sans-serif; }
+  .android-replay .history header {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 2px 6px; padding: 3px 8px; max-height: 41dvh; overflow-y: auto;
+  }
+  .android-replay .history header > * { grid-column: 1 / -1; }
+  .android-replay #history-title { grid-column: 1; font-size: 14px; overflow-wrap: anywhere; }
+  .android-replay #history-details {
+    display: block; grid-column: 2; grid-row: 1; min-height: 28px; padding: 0 5px;
+    color: #a8d4c9; background: transparent; border: 0;
+  }
+  .android-replay #history-details::after { content: ' ▾'; }
+  .android-replay #history-details[aria-expanded="true"]::after { content: ' ▴'; }
+  .android-replay .history header:not(.details-open) :is(#stage, #coverage-note, #extra-lineup),
+  .android-replay .history header [hidden], .android-replay #snapshot-note:empty { display: none; }
+  .android-replay :is(#jump, #map-preview, #return-self, #peer-report) { margin: 0; padding: 2px 5px; min-height: 28px; }
+  .android-replay :is(#snapshot-note:not(:empty), #extra-lineup) { margin: 0; }
+  .android-replay #timeline button { min-height: 32px; padding: 4px 7px; overflow-wrap: anywhere; }
+  .android-replay #timeline time { display: inline; margin-right: 5px; font: 10px/1.35 monospace; }
+  .android-replay .history footer { padding: 2px 7px 4px; gap: 0; }
+  .android-replay #seek { height: 24px; margin: 0; }
+  .android-replay #count { font-size: 10px; white-space: nowrap; }
+  .android-replay .history footer button { min-height: 30px; padding: 2px 0; }
+
+  .android-replay #selection-result {
+    padding: 6px 9px 40px; grid-template-rows: minmax(0,1fr); align-items: start; overflow: hidden; font: 12px/1.35 sans-serif;
+  }
+  .android-replay .selection-inner {
+    margin: 0; min-height: 0; height: 100%; display: flex; flex-direction: column;
+  }
+  .android-replay .selection-inner header {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; flex: none;
+    margin: 0 0 5px; padding-left: 7px; border-left-width: 3px;
+  }
+  .android-replay .selection-inner h2 { font-size: 15px; }
+  .android-replay .selection-tools { display: flex; gap: 4px; margin-left: auto; }
+  .android-replay .selection-tools button, .android-replay #battle-report button {
+    min-height: 32px; padding: 2px 9px; border: 1px solid #47625d; border-radius: 3px;
+    background: #243834; color: #e5f3ef; font: 12px/1.3 sans-serif;
+  }
+  .android-replay .selection-tools button[aria-expanded="true"] { border-color: #83d9bb; }
+  .android-replay .selection-cards {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,140px),1fr));
+    gap: 5px; overflow-y: auto; overscroll-behavior: contain; align-content: start;
+  }
+  .android-replay .selection-cards article { gap: 4px; padding: 6px; }
+  .android-replay .selection-card-head { gap: 5px; overflow-wrap: anywhere; }
+  .android-replay .selection-card-head img { width: 30px; height: 30px; flex: none; }
+  .android-replay .selection-card-head h3 { font-size: 13px; }
+  .android-replay .selection-inner[data-expanded="false"] .selection-desc {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .android-replay .selection-cards footer { padding-top: 3px; }
+  .android-replay .selection-inner p { margin: 4px 0 0; }
+
+  .android-replay #battle-report {
+    width: min(96vw, 820px); max-width: 96vw; max-height: 96dvh;
+    font: 13px/1.4 sans-serif; overflow: hidden;
+  }
+  .android-replay #battle-report header, .android-replay #battle-report footer {
+    flex: none; gap: 6px; padding: 4px 10px;
+  }
+  .android-replay #battle-report h2 { margin-right: auto; font-size: 15px; }
+  .android-replay #report-switch:not([hidden]) { display: block; }
+  .android-replay #report-body:has(#report-bonds) { display: block; overscroll-behavior: contain; }
+  .android-replay #battle-report:not(.show-bonds) #report-bonds,
+  .android-replay #battle-report.show-bonds #report-players { display: none; }
+  .android-replay #report-bonds { border: 0; padding: 6px 12px; }
+  .android-replay .report-player, .android-replay .boss-review section { padding: 6px 12px; }
+  .android-replay .report-player dl { gap: 8px; margin-top: 3px; }
+  .android-replay .report-player dd { margin-top: 0; }
+  .android-replay .boss-notices li, .android-replay .boss-ranking li { gap: 6px; overflow-wrap: anywhere; }
+  .android-replay #opening-info[open] { display: flex; flex-direction: column; overflow: hidden; }
+  .android-replay #opening-info header { flex: none; height: 36px; padding: 0 2%; }
+  .android-replay #opening-close { width: 34px; height: 32px; font-size: 24px; }
+  .android-replay #opening-content { flex: 1; min-height: 0; width: 96%; margin: 0 auto 6px; }
+  .android-replay .opening-columns { height: 100%; }
+  .android-replay .opening-discs {
+    grid-template-columns: repeat(auto-fill,minmax(45px,1fr)); gap: 5px 2px; padding: 6px 2px;
+  }
+  .android-replay .opening-discs .bond { --disc: 28px; gap: 2px; }
+  .android-replay .opening-bonds h3 { gap: 5px; padding: 4px 7px; font-size: 14px; }
+  .android-replay .opening-bonds, .android-replay .opening-enemies { overscroll-behavior: contain; }
+  .android-replay .opening-map { margin-bottom: 4px; }
+  .android-replay .opening-boss img { width: clamp(30px,5vw,46px); }
+}
+@media (orientation: landscape) and (max-height: 600px) and (min-width: 600px) {
+  .android-replay #report-players:has(> .report-player) {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start;
+  }
+  .android-replay .report-player:nth-child(odd) { border-right: 1px solid #334444; }
 }

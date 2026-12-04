@@ -9,7 +9,7 @@ BASE = Path(__file__).resolve().parent
 ROOT = BASE.parent
 sys.path.insert(0, str(ROOT))
 from operation_replay import prepare_vendor, upstream
-from replay_art import prepare_art
+from replay_art import PIECE_DIR, prepare_art
 from rulesets import LEGACY_RULESET_VERSION, PACKAGES
 
 
@@ -70,7 +70,7 @@ def prepare():
         prefix = Path() if version == LEGACY_RULESET_VERSION else Path("versions") / version
         for tree in ("public/css", "public/js", "shared", "server/sim", f"data/versions/{version}"):
             art.extend((p, prefix / p.relative_to(source)) for p in (source / tree).rglob("*") if p.is_file())
-    for tree in ("public/assets", "public/fonts", "public/vendor"):
+    for tree in ("public/assets", "public/fonts", "public/vendor", PIECE_DIR):
         art.extend((p, p.relative_to(dep)) for p in (dep / tree).rglob("*") if p.is_file())
     for name in ("LICENSE", ".release-index", "package-lock.json", "data/assets.json", "data/local-assets.json"):
         art.append((dep / name, name))

@@ -6,19 +6,72 @@ import io
 import json
 import os
 from pathlib import Path
+import re
+import shutil
 import struct
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 import zlib
 
-from rulesets import ROOT
+from rulesets import ROOT, RULESET_VERSION
 
 
 RELEASE = "https://github.com/sganggs/Stronghold-Protocol/releases/download/v0.4.0/Stronghold-Protocol-v0.4.0.zip"
 DIRECTORY_START = 1139170244
 SIZE = 1145084137
 DIRECTORY_SHA = "b3d55643d95a80035db90ca2e9af12d2b09b89b3d8b60d2bf1e510c62bd2c9a4"
+PIECE_DIR = "regulation-scenes-v0.4.1"
+PIECE_UPDATE = "https://github.com/sganggs/Stronghold-Protocol/releases/download/v0.4.1/Stronghold-Protocol-v0.4.1-update.zip"
+PIECE_SHA = "a79dcbd59e48462785407721e18e60f6267e18958bac334363ee70ed08e6bbab"
+
+
+def regulation_scenes(folder):
+    """Install the scene portion of the upstream delta, keeping unchanged assets in the base pack."""
+    target = folder / PIECE_DIR
+    manifest = target / "groups.json"
+    if not manifest.is_file():
+        if os.environ.get("ARK_REPLAY_ASSETS"):
+            raise FileNotFoundError("安装包缺少规程分区场景")
+        with TemporaryDirectory(dir=folder) as temp:
+            path = Path(temp) / "update.zip"
+            with urlopen(PIECE_UPDATE, timeout=90) as response, path.open("wb") as out:
+                shutil.copyfileobj(response, out)
+            with path.open("rb") as file:
+                if hashlib.file_digest(file, "sha256").hexdigest() != PIECE_SHA:
+                    raise ValueError("规程场景更新包校验失败")
+            staged = Path(temp) / PIECE_DIR
+            with ZipFile(path) as archive:
+                source = json.loads(archive.read("Stronghold-Protocol/data/local-assets.json"))["groups"]
+                groups = {k: v for k, v in source.items() if re.fullmatch(r"scene/act3autochess_m\d\d", k)}
+                textures = {}
+                for records in groups.values():
+                    doc = json.loads(archive.read("Stronghold-Protocol/public" + records["scene"]["path"]))
+                    if doc.get("layout") != "pieces" or not {"sub_01","sub_02","sub_03"}.issubset(doc["groups"]):
+                        raise ValueError("规程场景缺少地图分区")
+                    for mat in doc["materials"].values():
+                        for key in ("map", "normalMap", "emissionMap", "glossMap"):
+                            if name := mat.get(key):
+                                textures[name] = source["scene/tex"][name]
+                groups["scene/tex"] = textures
+                entries = set(archive.namelist())
+                for records in groups.values():
+                    for rec in records.values():
+                        member = "Stronghold-Protocol/public" + rec["path"]
+                        if member in entries:
+                            relative = rec["path"].removeprefix("/assets/local/scene/")
+                            dest = staged / relative
+                            dest.parent.mkdir(parents=True, exist_ok=True)
+                            with archive.open(member) as src, dest.open("wb") as out:
+                                shutil.copyfileobj(src, out)
+                            rec["path"] = "/regulation-scenes/" + relative
+            (staged / manifest.name).write_text(json.dumps(groups), encoding="utf-8")
+            try:
+                staged.rename(target)
+            except OSError:
+                if not manifest.is_file():
+                    raise
+    return json.loads(manifest.read_bytes())
 
 
 def fetch_range(start, end):
@@ -98,7 +151,19 @@ def prepare_art(folder, game, *, season=None):
     scene = f"public/assets/local/scene/{stage}/"
     install(["data/local-assets.json"])
     textures = set()
-    if stage:
+    scene_groups = {}
+    if game["version"] == RULESET_VERSION and stage and re.fullmatch(r"act3autochess_m\d\d", stage):
+        groups = regulation_scenes(folder)
+        group = "scene/" + stage
+        scene_groups[group] = groups[group]
+        scene_path = groups[group]["scene"]["path"].removeprefix("/regulation-scenes/")
+        doc = json.loads((folder / PIECE_DIR / scene_path).read_bytes())
+        textures = {m[key] for m in doc["materials"].values()
+                    for key in ("map", "normalMap", "emissionMap", "glossMap") if m.get(key)}
+        scene_groups["scene/tex"] = {name: groups["scene/tex"][name] for name in textures}
+        install(["public" + rec["path"] for records in scene_groups.values() for rec in records.values()
+                 if rec["path"].startswith("/assets/")])
+    elif stage:
         install([scene + "scene.json"])
         doc = json.loads((folder / scene / "scene.json").read_bytes())
         textures = {m[key] for m in doc["materials"].values()
@@ -141,8 +206,9 @@ def prepare_art(folder, game, *, season=None):
         rel = path.removeprefix("public/assets/")
         parts = rel.split("/")
         if (rel.startswith(("item/", "prof/", "bond/", "band/"))
-                or (stage and (path.startswith(scene) or rel.startswith(("local/map/", "local/mesh/"))))
-                or (rel.startswith("local/scene/tex/") and Path(rel).stem in textures)
+                or (stage and rel.startswith(("local/map/", "local/mesh/")))
+                or (stage and not scene_groups and (path.startswith(scene) or
+                    (rel.startswith("local/scene/tex/") and Path(rel).stem in textures)))
                 or (stage and rel.startswith("spine/op/") and parts[2] in chars)
                 or (rel.startswith(("char/avatar/", "char/portrait/"))
                     and Path(rel).stem.removesuffix("_2").removesuffix("_1") in chars)
@@ -191,6 +257,7 @@ def prepare_art(folder, game, *, season=None):
                  for p in (folder / "public/assets").rglob("*") if p.is_file()}
     local["groups"] = {group: {k: v for k, v in entries.items() if v.get("path") in installed}
                        for group, entries in local["groups"].items()}
+    local["groups"].update(scene_groups)
     art = {key: assets[key] for key in ("version", "items", "bonds", "prof", "bands")}
     art["chars"] = {c: assets["chars"][c] for c in chars if c in assets["chars"]}
     art["enemies"] = enemy_art

@@ -2,6 +2,7 @@ package org.arkobserver.mobile;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.*;
 import android.util.Base64;
@@ -64,7 +65,12 @@ public final class WorkspaceActivity extends CaptureActivity {
         web.setWebViewClient(new WebViewClient() {
             @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
                 super.doUpdateVisitedHistory(v, url, reload);
-                if (Build.VERSION.SDK_INT >= 33) updateReplayBack(url);
+                String host = url == null ? null : Uri.parse(url).getHost();
+                boolean replay = host != null && host.endsWith(".replay.invalid");
+                int orientation = replay ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                        : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+                if (getRequestedOrientation() != orientation) setRequestedOrientation(orientation);
+                if (Build.VERSION.SDK_INT >= 33) updateReplayBack(replay);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return !allowed(r.getUrl());
@@ -190,9 +196,8 @@ public final class WorkspaceActivity extends CaptureActivity {
         }
     }
     @android.annotation.TargetApi(33)
-    private void updateReplayBack(String url) {
-        String page = Uri.parse(url).getHost();
-        if (page != null && page.endsWith(".replay.invalid")) {
+    private void updateReplayBack(boolean replay) {
+        if (replay) {
             if (replayBack != null) return;
             replayBack = this::leaveReplay;
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -204,7 +209,9 @@ public final class WorkspaceActivity extends CaptureActivity {
     }
     private void leaveReplay() {
         // WebView.goBack may skip an observer entry opened via asynchronous navigation.
-        web.evaluateJavascript("history.length > 1 ? history.back() : location.replace(" + JSONObject.quote(HOME) + ")", null);
+        web.evaluateJavascript("(() => { const dialog = document.querySelector('dialog[open]'); "
+                + "if (dialog) dialog.close(); else if (history.length > 1) history.back(); "
+                + "else location.replace(" + JSONObject.quote(HOME) + "); })()", null);
     }
     @Override public void onBackPressed() {
         if (web != null && web.getUrl() != null && !onObserverPage()) leaveReplay();

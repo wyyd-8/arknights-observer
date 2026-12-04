@@ -15,12 +15,17 @@ import { DetailPanel, resolveDetail } from '/js/ui/detailPanel.js';
 import { BandIcon, RichText } from '/js/ui/gameComponents.js';
 import { hudPadding, hudBands } from '/js/ui/fieldHost.js';
 import { data } from '/js/data.js';
+import { createAssets } from '/js/assets.js';
 import { standInRecord, unitForm } from '/shared/standIn.js';
 import { meleeOnHighGround } from '/shared/highGround.js';
 
 const el = id => document.getElementById(id);
 const exitReplay = window.MobileObserver ? () => history.back()
   : () => window.close();
+el('history-details').onclick = ({currentTarget}) => {
+  const open = currentTarget.parentElement.classList.toggle('details-open');
+  currentTarget.setAttribute('aria-expanded', String(open));
+};
 el('rail-toggle').onclick = event => {
   const closed = document.documentElement.classList.toggle('rail-closed');
   event.currentTarget.textContent = closed ? '展开时间线' : '收起时间线';
@@ -43,7 +48,8 @@ async function read(url) {
   return response.json();
 }
 
-function SelectionResult({ frame, team, myId, enemies }) {
+function SelectionResult({ frame, team, myId, enemies, onNext, hasNext }) {
+  const [expanded, setExpanded] = useState(false);
   const { cards, picks } = frame.selection;
   const labels = { bounty: '奖励怪', item: '装备', tactic: '特殊效果' };
   const singleKind = cards.every(c => c.kind === cards[0].kind);
@@ -52,9 +58,12 @@ function SelectionResult({ frame, team, myId, enemies }) {
     return (p.name || (p.seat+1)+' 号位') + (duplicate ? '（'+(p.seat+1)+' 号位）' : '') + (p.playerId === myId ? '（我）' : '');
   };
   const missing = team.filter(p => p.lp > 0 && picks[p.playerId] == null);
-  return html`<div class="selection-inner"><header><small>第 ${frame.round} 回合</small>
-    <h2>${singleKind ? labels[cards[0].kind]+'选择结果' : '轮选结果'}</h2></header>
-    <div class="selection-cards">${cards.map((card, slot) => {
+  return html`<div class="selection-inner" data-expanded=${String(expanded)}><header><small>第 ${frame.round} 回合</small>
+    <h2>${singleKind ? labels[cards[0].kind]+'选择结果' : '轮选结果'}</h2>
+    <div class="selection-tools"><button aria-expanded=${String(expanded)} aria-controls="selection-cards"
+      onClick=${() => setExpanded(!expanded)}>${expanded ? '收起说明' : '完整说明'}</button>
+      ${hasNext && html`<button onClick=${onNext}>下一步 →</button>`}</div></header>
+    <div class="selection-cards" id="selection-cards">${cards.map((card, slot) => {
       const info = resolveSpCard(card.kind === 'item' ? { ...card, itemId: card.id } :
         { ...card, effectId: card.id }, card.kind);
       const owners = team.filter(p => picks[p.playerId] === slot);
@@ -362,6 +371,13 @@ async function start() {
   const reports = new Map(game.frames.filter(f => f.report).map(f => [f.round, f.report]));
   const dialog = el('battle-report');
   const infoDialog = el('opening-info');
+  function showReportBonds(show) {
+    dialog.classList.toggle('show-bonds', show);
+    el('report-switch').textContent = show ? '返回战报' : '盟约变化';
+    el('report-switch').setAttribute('aria-expanded', String(show));
+    el('report-body').scrollTop = 0;
+  }
+  el('report-switch').onclick = () => showReportBonds(!dialog.classList.contains('show-bonds'));
   function openInfo() {
     stop();
     render(html`<${OpeningBriefing} info=${game.opening} values=${values} assets=${assets} stage=${stage} local=${local} />`, el('opening-content'));
@@ -377,7 +393,8 @@ async function start() {
   if (stage && local.groups['map/autochess']?.TX_autochessi_D) {
     try {
       const { createFieldView } = await import('/js/render/app.js');
-      view = await createFieldView(host, { data, assets, board: '3d',
+      const fieldAssets = createAssets({ manifest: assets, localManifest: local });
+      view = await createFieldView(host, { data, assets: fieldAssets, board: '3d',
         padding: hudPadding, hud: hudBands, settings: { quality: 'high', officialFx: 'off' } });
     } catch (err) {
       console.warn('棋盘渲染器初始化失败', err);
@@ -419,6 +436,8 @@ async function start() {
     }), el('report-players'));
     const panel = el('report-bonds');
     panel.hidden = report.boss && watchedId !== myId;
+    el('report-switch').hidden = panel.hidden;
+    showReportBonds(false);
     render(panel.hidden ? null : html`<${BondChanges} row=${report.players[watchedId]}
       playerName=${ordered[0]?.name || watchedId + ' 号位'} />`, panel);
     el('report-continue').hidden = watchedId !== myId || nextRoundStart() === undefined;
@@ -489,7 +508,8 @@ async function start() {
     selectionPanel.hidden = !frame.selection;
     el('hud').inert = !!frame.selection;
     el('inspection').inert = !!frame.selection;
-    render(frame.selection ? html`<${SelectionResult} frame=${frame} team=${team} myId=${myId} enemies=${values.enemies} />` : null, selectionPanel);
+    render(frame.selection ? html`<${SelectionResult} key=${i} frame=${frame} team=${team} myId=${myId}
+      enemies=${values.enemies} hasNext=${i < steps.at(-1)} onNext=${() => go(adjacent(true))} />` : null, selectionPanel);
     const round = frame.round ?? game.round;
     const deadline = game.deadlines?.[round] ?? game.phaseEnd;
     const pub = { players: team, round, phase: 'PREP', deadline: deadline != null ? deadline * 1000 : null };

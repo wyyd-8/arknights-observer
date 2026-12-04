@@ -26,7 +26,7 @@ from battle import RoundReport, battle_instances, health, player_profiles
 from battle_review import elapsed_clock
 from protocol import BOND_ROW, LEGACY_RULESET_VERSION, Match, ROOT, RULESET_VERSION, STAGE, band_options, phase_boards, phase_player, player_bond_states, read_bond_table, roster_with_end, shop, wire_keys
 from rulesets import PACKAGES, load_rules, rules, use_ruleset
-from replay_art import prepare_art
+from replay_art import PIECE_DIR, prepare_art
 
 
 REV = "55f528e9fc4872388360ee85e13eca8594856204"
@@ -571,6 +571,8 @@ def replay_routes(game):
               "/avatars/": avatars, "/season/": season,
               "/shared/": dep / "shared", **{f"/{d}/": dep / "public" / d
               for d in ("js", "css")}, "/vendor/": art_root / "public/vendor", "/fonts/": art_root / "public/fonts"}
+    if game["version"] == RULESET_VERSION:
+        routes["/regulation-scenes/"] = art_root / PIECE_DIR
     routes["/"] = UI
     return routes
 
